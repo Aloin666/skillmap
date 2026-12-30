@@ -1,0 +1,15 @@
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 依赖与日志
+node_modules/
+*.log
+npm-debug.log*
+
+# WorkBuddy 本地工作区数据
+.workbuddy/
+
+# 参考草稿脚本
+.JD能力词抽样记录表.ref/

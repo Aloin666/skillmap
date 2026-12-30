@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>能力坐标 · CS 学生能力 × 岗位双向诊断</title>
+<style>
+:root{
+  --bg:#f7f8fa; --card:#ffffff; --ink:#1c2430; --sub:#5c6878; --line:#e3e8ef;
+  --brand:#2457c5; --brand-bg:#eaf0ff; --ok:#16794f; --ok-bg:#e6f6ee;
+  --gap:#b3541e; --gap-bg:#fff2e8; --bonus:#6b46a8; --bonus-bg:#f2ecff;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#14181f; --card:#1c222b; --ink:#e8edf4; --sub:#9aa7b8; --line:#2e3744;
+    --brand:#7da4ff; --brand-bg:#1e2c48; --ok:#69d3a4; --ok-bg:#17352b;
+    --gap:#f0a871; --gap-bg:#3b281b; --bonus:#c0a2ff; --bonus-bg:#2c2342;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{max-width:1120px;margin:0 auto;padding:32px 20px 64px}
+header{margin-bottom:24px}
+.brandline{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.logo{width:36px;height:36px;border-radius:9px;overflow:hidden;flex:none;background:var(--card);border:1px solid var(--line)}
+.logo picture,.logo img{display:block;width:100%;height:100%}
+.logo img{object-fit:cover}
+h1{margin:0;font-size:22px;font-weight:600;letter-spacing:-.01em}
+.brand-kicker{font-size:12px;font-weight:600;color:var(--brand);background:var(--brand-bg);border:1px solid var(--line);border-radius:99px;padding:3px 10px}
+.tagline{margin:10px 0 0;color:var(--ink);font-size:14px;line-height:1.6}
+.notice{margin-top:12px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--sub);font-size:11px;line-height:1.65}
+.notice strong{color:var(--ink);font-weight:600}
+.tabs{display:flex;gap:8px;margin:22px 0 18px;border-bottom:1px solid var(--line);padding-bottom:0}
+.tab{appearance:none;border:0;background:none;color:var(--sub);font:inherit;font-size:14px;padding:10px 16px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tab.active{color:var(--brand);border-bottom-color:var(--brand);font-weight:600}
+.layout{display:flex;flex-direction:column;gap:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
+.card-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:14px}
+.card-h h2{margin:0;font-size:15px;font-weight:600}
+.card-h .meta{color:var(--sub);font-size:12px}
+.left-head{align-items:center;flex-wrap:wrap}
+.left-head.tight{margin-bottom:0}
+.left-head h2{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.left-count{font-size:12px;font-weight:400;color:var(--sub)}
+.left-head-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.collapse-btn{appearance:none;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:3px 11px;font:inherit;font-size:12px;line-height:1.6;cursor:pointer;white-space:nowrap;transition:border-color .15s,color .15s,background .15s}
+.collapse-btn:hover,.collapse-btn:focus-visible{color:var(--brand);border-color:var(--brand);background:var(--brand-bg);outline:none}
+.left-body.collapsed{display:none}
+.group{margin-bottom:18px}
+.group:last-child{margin-bottom:0}
+.group-title{font-size:12px;color:var(--sub);font-weight:600;margin:0 0 8px;letter-spacing:.02em}
+.layer{margin-bottom:18px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px;row-gap:2px;align-items:start}
+@media(max-width:640px){.layer{grid-template-columns:1fr}}
+.layer:last-child{margin-bottom:0}
+.layer-head{grid-column:1/-1;display:flex;align-items:baseline;gap:8px;padding:8px 10px;margin-bottom:6px;border-radius:8px;background:var(--brand-bg);border:1px solid var(--line)}
+.layer-name{font-size:13px;font-weight:600;color:var(--ink)}
+.layer-count{font-size:11px;font-weight:600;color:var(--brand);white-space:nowrap}
+.layer-hint{font-size:11px;color:var(--sub);margin-left:auto;text-align:right}
+@media(max-width:600px){.layer-head{flex-wrap:wrap}.layer-hint{margin-left:0;text-align:left;width:100%}}
+.item{padding:9px 10px;border-radius:8px;border:1px solid transparent}
+.item:hover{background:var(--brand-bg)}
+.item.checked{background:var(--brand-bg);border-color:var(--line)}
+.item-main{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.item input{margin:3px 0 0;accent-color:var(--brand);width:15px;height:15px;flex:none}
+.item-body{display:block;flex:1;min-width:0}
+.item-name{display:block;font-size:13px;font-weight:600;line-height:1.5}
+.item-plain{display:block;font-size:12px;color:var(--sub);margin-top:4px;line-height:1.55}
+.detail-toggle{appearance:none;border:0;background:none;color:var(--brand);font:inherit;font-size:11px;cursor:pointer;padding:5px 0 0 25px;text-decoration:underline}
+.back-btn{appearance:none;border:1px solid var(--line);background:var(--bg);color:var(--sub);border-radius:99px;padding:4px 11px;font:inherit;font-size:12px;cursor:pointer;margin-bottom:10px}
+.back-btn:hover,.back-btn:focus-visible{color:var(--brand);border-color:var(--brand);background:var(--brand-bg);outline:none}
+.modal-mask{position:fixed;inset:0;z-index:100;background:rgba(20,28,40,.45);display:grid;place-items:center;padding:20px}
+.modal-mask[hidden]{display:none}
+.modal-box{width:min(520px,100%);max-height:min(82vh,680px);overflow:auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:20px 22px;box-shadow:0 18px 48px rgba(0,0,0,.18)}
+.modal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
+.modal-head h3{margin:0;font-size:16px;font-weight:600}
+.modal-sub{display:block;font-size:11px;color:var(--sub);font-weight:400;margin-top:3px}
+.modal-close{appearance:none;border:1px solid var(--line);background:var(--bg);color:var(--sub);border-radius:7px;width:28px;height:28px;line-height:1;cursor:pointer;font-size:16px;flex:none}
+.modal-p{margin:0 0 10px;font-size:12px;color:var(--sub);line-height:1.75}
+.modal-p strong{color:var(--ink);font-weight:600}
+.modal-list{margin:0 0 12px;padding-left:18px;font-size:12px;color:var(--sub);line-height:1.75}
+.modal-list li+li{margin-top:4px}
+.modal-check{display:flex;align-items:center;gap:8px;margin:14px 0 0;font-size:12px;color:var(--sub);cursor:pointer;user-select:none}
+.modal-check input{accent-color:var(--brand);width:14px;height:14px;margin:0;flex:none}
+.modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}
+.modal-btn-primary{appearance:none;border:1px solid var(--brand);background:var(--brand);color:#fff;border-radius:8px;padding:8px 14px;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.modal-btn-ghost{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--sub);border-radius:8px;padding:8px 14px;font:inherit;font-size:12px;cursor:pointer}
+.detail-scenes{margin-bottom:14px}
+.detail-scenes > .detail-label{display:inline-block;margin-bottom:6px}
+.scene-row{display:flex;gap:8px;align-items:baseline;margin-top:6px;font-size:12px;color:var(--sub);line-height:1.7}
+.scene-tag{flex:none;font-size:10px;font-weight:600;color:var(--brand);background:var(--brand-bg);border-radius:4px;padding:1px 6px;line-height:1.6}
+.detail-row{display:flex;gap:8px;align-items:baseline;margin-bottom:10px;font-size:12px;color:var(--sub);line-height:1.7}
+.detail-label{flex:none;font-size:10px;font-weight:600;color:var(--brand);background:var(--brand-bg);border-radius:4px;padding:1px 6px;line-height:1.6}
+.detail-jd{margin-top:12px;padding:9px 11px;border-left:2px solid var(--line);background:var(--bg);border-radius:0 6px 6px 0;font-size:11px;color:var(--sub);line-height:1.65}
+.detail-jd .detail-label{color:var(--sub);background:var(--card);border:1px solid var(--line);margin-right:5px}
+.detail-jd cite{display:block;margin-top:4px;font-style:normal;font-size:10px;color:var(--sub);opacity:.85}
+.detail-note{margin-top:10px;padding:8px 10px;border-radius:7px;background:var(--gap-bg);font-size:11px;color:var(--gap);line-height:1.65}
+.job-card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:12px}
+.job-card:last-child{margin-bottom:0}
+.job-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.job-name{font-size:14px;font-weight:600}
+.score{font-size:16px;font-weight:600;color:var(--brand);white-space:nowrap}
+.bar{height:6px;border-radius:99px;background:var(--line);margin:10px 0 8px;overflow:hidden}
+.bar > span{display:block;height:100%;background:var(--brand);border-radius:99px}
+.job-stat{font-size:12px;color:var(--sub);display:flex;justify-content:space-between;align-items:center;gap:10px}
+.task-time{font-size:11px;color:var(--brand);background:var(--brand-bg);border-radius:99px;padding:1px 8px;white-space:nowrap}
+.link-btn{appearance:none;border:0;background:none;color:var(--brand);font:inherit;font-size:12px;cursor:pointer;padding:2px 0;text-decoration:underline}
+.select-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.chip{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--sub);border-radius:99px;padding:6px 13px;font:inherit;font-size:12px;cursor:pointer}
+.chip.active{background:var(--brand);border-color:var(--brand);color:#fff}
+.chip.rec:not(.active){border-color:var(--bonus);background:var(--bonus-bg);color:var(--bonus)}
+.chip.rec.active{box-shadow:0 0 0 2px var(--bonus-bg);border-color:var(--bonus)}
+.rec-legend{display:flex;align-items:center;gap:6px;margin:-8px 0 14px;font-size:11px;color:var(--sub)}
+.rec-legend i{width:8px;height:8px;border-radius:50%;background:var(--bonus);flex:none}
+.job-card.rec{border-color:var(--bonus)}
+.rec-tag{display:inline-block;font-size:10px;font-weight:600;color:var(--bonus);background:var(--bonus-bg);border-radius:4px;padding:0 5px;margin-left:4px;vertical-align:1px}
+.cap-row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;margin-bottom:8px}
+.cap-row.has{background:var(--ok-bg)}
+.cap-row.miss{background:var(--gap-bg)}
+.badge{font-size:11px;padding:2px 8px;border-radius:99px;white-space:nowrap;font-weight:600}
+.badge.must{background:var(--gap-bg);color:var(--gap)}
+.badge.bonus{background:var(--bonus-bg);color:var(--bonus)}
+.badge.has{background:var(--ok-bg);color:var(--ok)}
+.badge.miss{background:var(--gap-bg);color:var(--gap)}
+.cap-title{font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cap-plain{font-size:12px;color:var(--sub);margin-top:3px}
+.gap-box{margin-top:22px;border-top:1px solid var(--line);padding-top:18px}
+.gap-box h3{margin:0 0 12px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px}
+.gap-count{font-size:11px;font-weight:600;color:var(--sub);background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:1px 8px}
+.task-list{display:flex;flex-direction:column;gap:10px}
+.task-card{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--card)}
+.task-card-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:7px}
+.task-card-name{font-size:13px;font-weight:600}
+.task-card-desc{font-size:12px;color:var(--sub);line-height:1.7;margin-bottom:9px}
+.task-card-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.task-card-foot .spacer{flex:1;min-width:4px}
+.task-card-link{appearance:none;border:0;background:none;padding:0;font:inherit;font-size:12px;color:var(--brand);text-decoration:underline;cursor:pointer;display:inline-block}
+.modal-actions[hidden]{display:none}
+.modal-done-btn{appearance:none;border:1px solid var(--brand);background:var(--card);color:var(--brand);border-radius:8px;padding:8px 14px;font:inherit;font-size:12px;font-weight:600;cursor:pointer;margin-right:auto}
+.modal-done-btn:hover,.modal-done-btn:focus-visible{background:var(--brand-bg);outline:none}
+.modal-done-tag{font-size:12px;color:var(--sub);margin-right:auto;align-self:center}
+.confirm-mask{z-index:110}
+.confirm-box{width:min(360px,100%);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:18px 20px;box-shadow:0 18px 48px rgba(0,0,0,.22)}
+.confirm-title{margin:0 0 8px;font-size:14px;font-weight:600}
+.confirm-text{margin:0;font-size:12px;color:var(--sub);line-height:1.7}
+.confirm-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:120;background:var(--ink);color:var(--card);font-size:12px;line-height:1.6;padding:9px 16px;border-radius:99px;box-shadow:0 8px 24px rgba(0,0,0,.18);max-width:calc(100vw - 32px);text-align:center}
+.toast[hidden]{display:none}
+.task-opt-list{display:flex;flex-direction:column;gap:10px}
+.task-opt{border:1px solid var(--line);border-radius:10px;padding:11px 13px;background:var(--bg);transition:border-color .15s,background .15s,box-shadow .15s}
+.task-opt.picked{border-color:var(--brand);background:var(--brand-bg);box-shadow:0 0 0 2px var(--brand-bg)}
+.task-opt-head{display:flex;gap:8px;align-items:flex-start;margin-bottom:8px}
+.task-opt-type{flex:none;font-size:10px;font-weight:600;color:var(--brand);background:var(--brand-bg);border-radius:4px;padding:2px 7px;margin-top:1px}
+.task-opt.picked .task-opt-type{background:var(--card)}
+.task-opt-title{font-size:12px;color:var(--ink);line-height:1.65;font-weight:500}
+.task-opt-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lang-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px;margin-top:12px}
+.lang-item{appearance:none;width:100%;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer;transition:border-color .15s,background .15s}
+.lang-item:hover,.lang-item:focus-visible{border-color:var(--brand);background:var(--brand-bg);outline:none}
+.lang-item-name{font-size:13px;font-weight:600}
+.lang-item-tip{font-size:11px;color:var(--sub);line-height:1.5}
+.lang-item.lang-item-other{grid-column:1/-1;border-style:dashed;align-items:center;flex-direction:row;justify-content:center;gap:6px;color:var(--sub);font-size:12px}
+.lang-item.lang-item-other:hover{color:var(--brand)}
+.lang-other-form{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.lang-other-form[hidden]{display:none}
+.lang-other-input{flex:1;min-width:180px;border:1px solid var(--line);border-radius:8px;padding:8px 11px;font:inherit;font-size:12px;background:var(--card);color:var(--ink)}
+.lang-other-input:focus{outline:none;border-color:var(--brand)}
+.lang-other-msg{grid-column:1/-1;font-size:12px;color:var(--sub);line-height:1.6}
+.lang-other-msg[hidden]{display:none}
+.lang-other-msg.ok{color:var(--brand)}
+.lang-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 12px;margin-bottom:11px}
+.lang-bar-tag{font-size:12px;font-weight:600;color:var(--brand);background:var(--brand-bg);border-radius:5px;padding:2px 8px}
+.lang-bar-tip{font-size:12px;color:var(--sub);flex:1;min-width:120px}
+.task-level{font-size:11px;color:var(--sub);border:1px solid var(--line);border-radius:99px;padding:1px 7px;white-space:nowrap}
+.empty{color:var(--sub);font-size:13px;padding:12px 0}
+footer{margin-top:28px;color:var(--sub);font-size:12px;line-height:1.8}
+footer code{font-family:ui-monospace,Consolas,monospace;font-size:11px}
+/* ===== 首次入口：分流 / 方向科普 / 倾向小测 / 结果 ===== */
+.onboard{min-height:100vh;display:flex;align-items:flex-start;justify-content:center;padding:44px 20px}
+.onboard[hidden]{display:none}
+.ob-card{width:min(760px,100%);background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px 30px;box-shadow:0 10px 40px rgba(20,28,40,.06)}
+.ob-brandline{display:flex;align-items:center;gap:10px;margin-bottom:20px}
+.ob-brandline h2{margin:0;font-size:18px;font-weight:600}
+.ob-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:4px}
+.ob-head h2{margin:0;font-size:20px;font-weight:600}
+.ob-step{font-size:11px;color:var(--sub);white-space:nowrap}
+.ob-lead{margin:8px 0 16px;font-size:12px;color:var(--sub);line-height:1.7}
+.ob-choices{display:flex;flex-direction:column;gap:12px;margin-top:18px}
+.ob-choice{appearance:none;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:16px 18px;cursor:pointer;font:inherit;transition:border-color .15s,background .15s}
+.ob-choice:hover{border-color:var(--brand);background:var(--brand-bg)}
+.ob-choice strong{display:block;font-size:15px;font-weight:600;margin-bottom:4px}
+.ob-choice span{display:block;font-size:12px;color:var(--sub)}
+.ob-choice.primary{border-color:var(--brand);background:var(--brand-bg)}
+.dir-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0 18px;align-items:start}
+@media(max-width:640px){.dir-grid{grid-template-columns:1fr}}
+.dir-card{border:1px solid var(--line);border-radius:10px;background:var(--bg);overflow:hidden}
+.dir-toggle{display:block;width:100%;text-align:left;appearance:none;border:0;background:none;color:var(--ink);font:inherit;padding:12px 14px;cursor:pointer}
+.dir-toggle:hover{background:var(--brand-bg)}
+.dir-name{font-size:14px;font-weight:600}
+.dir-rec{display:inline-block;font-size:10px;font-weight:600;color:var(--brand);background:var(--brand-bg);border:1px solid var(--line);border-radius:4px;padding:0 5px;margin-left:6px}
+.dir-what{display:block;font-size:12px;color:var(--sub);margin-top:4px;line-height:1.6}
+.dir-arrow{display:block;font-size:11px;color:var(--brand);margin-top:6px}
+.dir-detail{padding:10px 14px 12px;border-top:1px solid var(--line)}
+.dir-detail[hidden]{display:none}
+.dir-scene{margin:0 0 10px;font-size:12px;color:var(--ink);line-height:1.7}
+.dir-jobs{font-size:11px;color:var(--sub);margin-top:10px}
+/* 方向小示意 */
+.demo{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:12px;overflow:hidden}
+.demo-cap{margin-top:8px;font-size:11px;color:var(--sub);line-height:1.55}
+/* 前端：浏览器小窗 */
+.df-win{border:1px solid var(--line);border-radius:8px;background:var(--bg);overflow:hidden;padding-bottom:10px}
+.df-bar{display:flex;align-items:center;gap:4px;padding:6px 8px;background:var(--card);border-bottom:1px solid var(--line)}
+.df-bar i{width:6px;height:6px;border-radius:50%;background:var(--line)}
+.df-bar span{margin-left:6px;font-size:10px;color:var(--sub)}
+.df-banner{height:38px;margin:8px 10px;border-radius:6px;background:linear-gradient(110deg,var(--brand),#8a6cff,var(--brand));background-size:220% 100%;animation:dfSlide 4s linear infinite}
+@keyframes dfSlide{0%{background-position:0% 0}100%{background-position:200% 0}}
+.df-cards{display:flex;gap:8px;margin:0 10px}
+.df-cards span{flex:1;height:30px;border-radius:6px;background:var(--line);animation:dfUp 2.6s ease-in-out infinite}
+.df-cards span:nth-child(2){animation-delay:.5s}
+@keyframes dfUp{0%,100%{transform:translateY(0);background:var(--line)}50%{transform:translateY(-2px);background:var(--brand-bg)}}
+.df-btn{width:max-content;margin:10px 10px 0;padding:5px 12px;border-radius:99px;background:var(--brand);color:#fff;font-size:11px;animation:dfPulse 2.2s ease-in-out infinite}
+@keyframes dfPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+/* 后端：代码窗口 */
+.code-win{border:1px solid var(--line);border-radius:8px;background:var(--bg);overflow:hidden}
+.code-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 9px;background:var(--card);border-bottom:1px solid var(--line);font-size:10px;color:var(--sub)}
+.code-body{margin:0;padding:9px 10px;font:11px/1.7 ui-monospace,Consolas,monospace;color:var(--ink);white-space:pre;overflow:auto}
+.code-body .c{color:var(--sub)}
+.code-body .k{color:var(--brand)}
+.code-body .s{color:var(--ok)}
+/* 测试：终端输出 */
+.term{border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:9px 10px;font:11px/1.75 ui-monospace,Consolas,monospace;color:var(--sub)}
+.term .cmd{color:var(--ink);font-weight:600}
+.term .ok{color:var(--ok)}
+.term .fail{color:var(--gap)}
+/* 数据：SQL + 结果表 */
+.mini-table{width:100%;border-collapse:collapse;font-size:11px;margin-top:8px}
+.mini-table th{text-align:left;font-weight:600;color:var(--sub);border-bottom:1px solid var(--line);padding:3px 4px}
+.mini-table td{padding:3px 4px;border-bottom:1px solid var(--line);color:var(--ink)}
+.mini-table th:last-child,.mini-table td:last-child{text-align:right}
+/* 产品：需求卡片 */
+.prd-card{border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:9px 11px;font-size:11px;color:var(--sub);line-height:1.8}
+.prd-card b{color:var(--ink);font-weight:600}
+.prd-tag{display:inline-block;font-size:10px;font-weight:600;color:var(--brand);background:var(--brand-bg);border-radius:4px;padding:0 5px;margin-right:5px}
+/* 游戏：数值表 */
+.gm-table{width:100%;border-collapse:collapse;font-size:11px}
+.gm-table th{text-align:left;font-weight:600;color:var(--sub);border-bottom:1px solid var(--line);padding:3px 4px}
+.gm-table td{padding:3px 4px;border-bottom:1px solid var(--line);color:var(--ink)}
+/* 项管：静态甘特 */
+.gt-row{display:flex;align-items:center;gap:8px;margin-top:5px}
+.gt-row span{width:26px;font-size:10px;color:var(--sub);flex:none}
+.gt-row em{display:block;height:10px;border-radius:99px;background:var(--brand-bg);border:1px solid var(--line);flex:none}
+.gt-axis{display:flex;justify-content:space-between;font-size:9px;color:var(--sub);margin-top:6px;padding-left:34px}
+.ob-progress{height:4px;border-radius:99px;background:var(--line);overflow:hidden;margin:8px 0 18px}
+.ob-progress span{display:block;height:100%;background:var(--brand);border-radius:99px;transition:width .2s}
+.ob-q{font-size:15px;font-weight:600;margin:0 0 12px;line-height:1.6}
+.ob-opts{display:flex;flex-direction:column;gap:8px}
+.ob-opt{appearance:none;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;padding:11px 14px;font:inherit;font-size:13px;cursor:pointer;line-height:1.55;transition:border-color .12s,background .12s}
+.ob-opt:hover{border-color:var(--brand);background:var(--brand-bg)}
+.ob-opt.active{border-color:var(--brand);background:var(--brand-bg);font-weight:600}
+.ob-actions{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:18px;flex-wrap:wrap}
+.ob-actions .right{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap}
+.rec-banner{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--brand-bg);font-size:12px;color:var(--sub);margin-bottom:14px}
+.rec-banner strong{color:var(--ink)}
+.rec-banner-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rec-banner-top .spacer{flex:1}
+.rec-banner-foot{display:flex;justify-content:flex-end}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+<header>
+  <div class="brandline"><div class="logo"><picture><source media="(prefers-color-scheme: dark)" srcset="logo/black.png"><img src="logo/logo.png" alt="能力坐标 Logo"></picture></div><h1>能力坐标</h1><span class="brand-kicker">CS 学生实习方向 · 能力 × 岗位双向诊断</span></div>
+  <p class="tagline">勾选已有能力 → 看能投哪些实习岗；选定目标岗位 → 看还差什么、下一步练什么。</p>
+  <div class="notice"><strong>数据说明</strong> · 矩阵依据 66 份真实实习 JD 抽样（11 岗 × 6 份，大厂官网主参照，统计日期 2026-12-30），为参考诊断而非权威标准；各岗位必备 / 加分由 6 份 JD 出现频次汇总后再人工校准（频次为辅，非字面硬门槛，逐岗依据见抽样记录表「岗位矩阵」）；并发 / 缓存 / 消息队列 3 项在实习样本中出现不足 2 次，暂不计入岗位匹配，留待 V2。勾选状态保存在本机浏览器，无需登录。</div>
+</header>
+
+<div class="tabs">
+  <button class="tab active" data-mode="ability">我有什么 → 能做什么</button>
+  <button class="tab" data-mode="job">我想做什么 → 还差什么</button>
+</div>
+
+<div class="rec-banner" id="recBanner" hidden></div>
+
+<div class="layout">
+  <section class="card" id="left"></section>
+  <section class="card" id="right"></section>
+</div>
+
+<footer>
+  数据文件：本页内嵌 <code>CAPABILITIES</code> / <code>JOBS</code> 两张表，修改后刷新即生效；练手任务入口随表内字段更新。
+  不确定自己适合什么？<button class="link-btn" id="footerRetest">重新做倾向小测</button>；刚接触就业？<button class="link-btn" id="footerOnboard">重新看入门引导</button>。
+  下一步：发链接给 3–5 名同学试用，记录理解度与行动转化，按反馈迭代展示与矩阵。
+</footer>
+</div>
+
+<section class="onboard" id="onboard" hidden></section>
+
+<div class="modal-mask" id="modalMask" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-box" id="modalBox"></div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<div class="modal-mask confirm-mask" id="confirmMask" hidden role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+  <div class="confirm-box" id="confirmBox"></div>
+</div>
+
+<script>
+/* ============ 数据区：正式版替换这里即可 ============ */
+const CAPABILITIES = [
+  {id:'dsa', group:'计算机基础', name:'数据结构与算法', plain:'能根据场景选合适结构，手写常见算法并分析复杂度', detail:{scenes:[{tag:'做过',text:'把课程设计里某个 O(n²) 的查找改成哈希表，并说清为什么变快'},{tag:'用起来',text:'给小组项目的一个模块选数据结构，能说明为什么不用数组 / 链表 / 堆的另一种'},{tag:'讲得清',text:'按专题刷过 10 道以上树 / 图 / DP 题，能讲清其中一题从暴力解到更优解的优化点'}], resume:'独立完成 XX 模块，用哈希表 / 堆把查询复杂度从 O(n²) 降到 O(n log n)', jd:'有扎实的专业基础知识，熟悉常用的数据结构和算法，对计算机系统结构、网络、操作系统等专业知识有深刻认知；', source:'京东 · 后端开发 · 官网/内推（H12）'}, tasks:[{"type":"刷题","level":"入门","title":"按专题刷 45 题（数组 / 链表 / 树 / 图 / DP 各 9 题），每题写清复杂度与适用边界","time":"2 周","link":"https://github.com/youngyangyang04/leetcode-master"},{"type":"优化","level":"入门","title":"给课程项目里一段 O(n²) 的查找或排序加哈希表 / 堆，记录优化前后的耗时","time":"3–5 天","link":"https://github.com/TheAlgorithms/C-Plus-Plus"},{"type":"读源码","level":"进阶","title":"精读 HashMap 或优先队列的开源实现，写一页图文笔记讲清它为什么快","time":"3–5 天","link":"https://github.com/topics/data-structures"}]},
+  {id:'os', group:'计算机基础', name:'操作系统', plain:'理解进程线程、内存管理、调度与锁，能解释死锁和上下文切换', detail:{scenes:[{tag:'做过',text:'跑通 xv6 后，能解释一次系统调用从用户态切到内核态发生了什么'},{tag:'用起来',text:'在自己项目里排查过一次进程僵死或内存占用异常，说清用了什么命令和判断依据'},{tag:'讲得清',text:'能对比进程与线程，说明互斥锁解决什么问题，并举一个自己遇到过的竞态例子'}], resume:'基于 xv6 实现系统调用 / 调度策略，附测试与原理说明', jd:'有扎实的专业基础知识，熟悉常用的数据结构和算法，对计算机系统结构、网络、操作系统等专业知识有深刻认知；', source:'京东 · 后端开发 · 官网/内推（H12）', note:'仅 1 份 JD 把操作系统与计组、网络并列为基础认知，无进程 / 锁 / 死锁专项要求；具体判据为通用经验补充'}, tasks:[{"type":"读源码","level":"进阶","title":"通读 xv6 的进程切换与锁实现，补一个系统调用并写测试验证","time":"1–2 周","link":"https://github.com/mit-pdos/xv6-public"},{"type":"动手","level":"入门","title":"跟着 OSTEP 作业写一个调度器或内存分配小练习，跑通官方测试","time":"1 周","link":"https://github.com/remzi-arpacidusseau/ostep-homework"},{"type":"讲清楚","level":"入门","title":"用一张图串起进程 / 线程、上下文切换与死锁，讲给同学并让他复述","time":"半天","link":"https://github.com/topics/operating-system"}]},
+  {id:'net', group:'计算机基础', name:'计算机网络', plain:'懂 TCP/HTTP 常见协议、粘包、连接管理与状态码', detail:{scenes:[{tag:'做过',text:'用 Wireshark 抓一次自己写的 HTTP 服务，指出三次握手和状态码出现在哪'},{tag:'用起来',text:'给一个本地服务配过端口与协议，能说清 HTTP 与 HTTPS 的区别及适用场景'},{tag:'讲得清',text:'能解释 TCP 和 UDP 各自适合什么场景，举一个用 UDP 更合理的例子'}], resume:'实现支持并发连接的简易 HTTP 服务，抓包验证 TCP/HTTP 行为', jd:'了解TCP/IP、UDP、FTP、HTTP、HTTPS的基本原理及应用场景；', source:'京东 · 后端开发 · 官网/内推（H12）'}, tasks:[{"type":"项目","level":"进阶","title":"实现一个支持并发连接的简易 HTTP 服务，抓包验证三次握手、状态码与粘包处理","time":"1 周","link":"https://github.com/qinguoyi/TinyWebServer"},{"type":"抓包","level":"入门","title":"用 Wireshark 抓一次真实网页请求，标出 DNS、TCP 握手与 HTTP 来回各在哪一步","time":"半天","link":"https://www.wireshark.org/docs/"},{"type":"读源码","level":"进阶","title":"读一个开源 HTTP 服务 / 客户端的连接管理代码，写一页 keep-alive 与超时的笔记","time":"3–5 天","link":"https://github.com/topics/http-server"}]},
+  {id:'db', group:'计算机基础', name:'数据库原理', plain:'理解索引、事务隔离级别、锁与查询执行的基本过程', detail:{scenes:[{tag:'做过',text:'给课程项目的一张表加联合索引，用 EXPLAIN 对比加索引前后的扫描行数'},{tag:'用起来',text:'写过多表 JOIN 与聚合查询，并用小样本手工核对过结果正确性'},{tag:'讲得清',text:'能说明事务是什么、为什么需要，以及加索引后写入为什么会变慢'}], resume:'通过索引与执行计划分析优化慢查询，查询耗时从 X 降到 Y', jd:'熟悉常用数据库，如MongoDB，Redis，Mysql等，能编写查询语句（如sql等）对结果正确性进行校验；', source:'网易雷火 · 测试开发 · 官网/内推（H3）'}, tasks:[{"type":"项目","level":"进阶","title":"在 MiniOB 补一个索引或聚合算子，跑通单测并说明事务隔离级别","time":"1–2 周","link":"https://github.com/oceanbase/miniob"},{"type":"优化","level":"入门","title":"用 MySQL 示例库写三条查询，加索引并用 EXPLAIN 对比前后扫描行数","time":"2–3 天","link":"https://github.com/datacharmer/test_db"},{"type":"梳理","level":"入门","title":"画一张图讲清 B+ 树索引、四种隔离级别与锁的关系，各配一个会出错的例子","time":"半天","link":"https://github.com/topics/database"}]},
+  {id:'lang', group:'编程与工程', name:'一门主力语言', plain:'能独立用 C++/Java/Python/JS·TS/Go 等至少一门主流语言写出完整可运行的项目', detail:{scenes:[{tag:'做过',text:'用一门主力语言从零写完一个带配置文件、异常处理和 README 的小工具'},{tag:'用起来',text:'用同一门语言在小组项目里承担过一个模块，能独立处理输入输出与报错'},{tag:'讲得清',text:'能说清这门语言在内存管理、依赖管理上的特点，以及为什么选它做这个项目'}], resume:'用 Java/Go/C++ 独立开发 XX 工具，含测试与部署说明', jd:'任职要求：熟悉一种后端开发语言，如Golang或Java；', source:'滴滴 · 后端开发 · 官网/内推（H20）', note:'同一项在不同岗位含义不同：后端多指 Java/Go，前端多指 JS/TS，游戏客户端指 C++/Lua'}, tasks:[{"type":"做项目","level":"入门","title":"用主力语言写一个带 CLI、单测与 README 的小工具（如目录生成器），发布到 GitHub","time":"3–5 天","link":"https://github.com/youngyangyang04/leetcode-master"},{"type":"复刻","level":"进阶","title":"用主力语言从零复刻一个常用小工具（JSON 解析器 / 命令行参数解析 / 简易 HTTP 客户端）","time":"1 周","link":"https://github.com/codecrafters-io/build-your-own-x"},{"type":"刷题","level":"入门","title":"用主力语言按专题刷 20 道入门题，重点练熟集合、字符串与错误处理","time":"1 周","link":"https://github.com/TheAlgorithms/C-Plus-Plus"},{"type":"读源码","level":"进阶","title":"挑一个 1k 行以内的开源小项目通读并修一个 issue，记录你读懂它的路径","time":"1 周","link":"https://github.com/topics/good-first-issue"}]},
+  {id:'git', group:'编程与工程', name:'Git 与协作规范', plain:'会分支管理、rebase、解决冲突，能提交清晰的 PR', detail:{scenes:[{tag:'做过',text:'给小组项目用分支各自开发，遇到冲突时合并并保留双方改动'},{tag:'用起来',text:'按「一个功能一个提交」的习惯维护过仓库，能用 log / diff 找回某次改动'},{tag:'讲得清',text:'能说清 commit、branch、merge 各自解决什么问题，知道回滚改动该用什么命令'}], resume:'使用 Git 分支协作与 PR 评审完成 XX 项目', jd:'了解 SVN、Git 基本操作，能够使用 Git 进行代码提交、分支管理及团队协作；', source:'达实智能 · 前端开发 · BOSS直聘（H18）', note:'样本仅要求「基本操作」，无 rebase / PR 规范表述，进阶部分为通用经验补充'}, tasks:[{"type":"提 PR","level":"入门","title":"给一个开源项目的文档或测试提第一个 PR：先认领 issue，按规范分支并写清 PR 描述","time":"半天","link":"https://github.com/firstcontributions/first-contributions"},{"type":"演练","level":"入门","title":"在练习仓库里亲手走一遍分支冲突、rebase、reset / revert / stash 各一次","time":"1 天","link":"https://learngitbranching.js.org/"},{"type":"写规范","level":"入门","title":"给小组项目写一页 Git 协作规范：分支命名、提交信息、PR 模板与合并方式","time":"半天","link":"https://github.com/topics/git"}]},
+  {id:'test', group:'编程与工程', name:'单元测试', plain:'能为自己的代码写可重复运行的测试，覆盖边界与异常', detail:{scenes:[{tag:'做过',text:'给自己写的服务补一组自动化回归用例，改代码后一键跑完确认没退化'},{tag:'用起来',text:'维护过一份别人写的测试脚本，修好其中因环境或数据变化导致的失败'},{tag:'讲得清',text:'能说清「自动化回归脚本」和「手工点一遍」的差别，以及哪些用例值得自动化'}], resume:'编写自动化回归脚本 / 用例，接入 CI 持续执行', jd:'编写或维护自动化测试脚本与提效小工具，持续改进测试效率。', source:'网易雷火 · 测试开发 · 官网/内推（H3）', note:'66 份中「单元测试」字面 0 命中，8 次归并来自自动化测试脚本 / 回归用例；简历按自动化口径写更贴合实习 JD'}, tasks:[{"type":"项目","level":"入门","title":"给 TinyWebServer 或自己的项目补核心模块单测（正常 / 边界 / 异常），接入 Actions 自动跑","time":"2–3 天","link":"https://github.com/qinguoyi/TinyWebServer"},{"type":"实战","level":"入门","title":"用一个脚本或接口补一组自动化回归用例，改代码后一键跑完确认没退化","time":"1–2 天","link":"https://docs.pytest.org/en/stable/"},{"type":"修 bug","level":"进阶","title":"找一个开源项目里的 flaky 测试或未覆盖分支，补一个稳定的回归用例并提 PR","time":"2–3 天","link":"https://github.com/topics/testing"}]},
+  {id:'linux', group:'编程与工程', name:'Linux 与命令行', plain:'会看日志、查进程、用 shell 脚本完成日常操作', detail:{scenes:[{tag:'做过',text:'服务起不来时，用 ps、lsof、tail 查端口占用和日志定位原因'},{tag:'用起来',text:'写过一个 shell 脚本把启动、日志查看或巡检自动化，并在自己机器上跑通'},{tag:'讲得清',text:'能解释管道、重定向、权限位分别在做什么，而不是靠背命令'}], resume:'编写部署 / 日志巡检脚本，完成服务自动化运维', jd:'能熟练地应用以下一门或几门技术进行相关开发：C/C++/Java/go/Python、Linux/Unix Shell、MySql及相关数据库技术等；', source:'百度 · 测试开发 · 官网/内推（H7）'}, tasks:[{"type":"脚本","level":"入门","title":"写一份部署脚本（启动、日志切割、健康检查），用 ShellCheck 消除全部告警并跑通","time":"1–2 天","link":"https://github.com/koalaman/shellcheck"},{"type":"排障","level":"入门","title":"故意把本地服务弄挂（端口占用 / 权限 / 配置错），用 ps、lsof、tail 逐个定位并记过程","time":"半天","link":"https://github.com/topics/bash"},{"type":"统计","level":"入门","title":"用 grep / awk / sed 统计一份日志里的 TOP 错误类型并输出成表","time":"半天","link":"https://www.gnu.org/software/bash/manual/bash.html"}]},
+  {id:'concur', group:'系统与后端', name:'并发与多线程', plain:'能写线程安全的程序，理解锁、线程池与竞态条件', detail:{scenes:[{tag:'做过',text:'给并发服务加线程池和互斥锁，用压测对比加锁前后的数据一致性'},{tag:'用起来',text:'把一个共享计数器改成线程安全实现，并用多线程反复跑验证不会丢数据'},{tag:'讲得清',text:'能举一个自己遇到或复现过的竞态场景，说明加锁解决了什么、代价是什么'}], resume:'实现线程安全的限流 / 连接池组件，附并发压测结果', jd:'66 份实习 JD 中「并发」「线程」均 0 命中，无对应原句', source:'样本未出现', note:'此项为通用经验补充，暂不计入任何岗位匹配，留待 V2 评估'}, tasks:[{"type":"项目","level":"进阶","title":"给 TinyWebServer 线程池加限流与优雅退出，用 wrk 压测对比吞吐与竞态问题","time":"1 周","link":"https://github.com/qinguoyi/TinyWebServer"},{"type":"复现","level":"入门","title":"写一个多线程会丢数据的计数器，再用互斥锁 / 原子操作修好并反复验证","time":"1–2 天","link":"https://github.com/topics/multithreading"},{"type":"梳理","level":"入门","title":"用一张图讲清锁、线程池、竞态与死锁，并附一个自己亲手复现的例子","time":"半天","link":"https://github.com/topics/concurrency"}]},
+  {id:'cache', group:'系统与后端', name:'缓存与 Redis', plain:'知道缓存用在哪，能处理穿透、击穿与数据一致性问题', detail:{scenes:[{tag:'做过',text:'给读多写少的接口加 Redis 缓存，说明缓存失效时数据库怎么保持一致'},{tag:'用起来',text:'为一份高频读取的数据设计过 key 与过期时间，并说明缓存没命中时怎么办'},{tag:'讲得清',text:'能对比加缓存前后的压测结果，说清缓存适合什么场景、不适合什么场景'}], resume:'引入 Redis 缓存层，压测 QPS 从 X 提升到 Y', jd:'熟悉常用数据库，如MongoDB，Redis，Mysql等，能编写查询语句（如sql等）对结果正确性进行校验；', source:'网易雷火 · 测试开发 · 官网/内推（H3）', note:'3 份 JD 字面出现 Redis，但都当数据库 / 中间件使用，无穿透、击穿、一致性要求；缓存专项判据为通用经验补充，暂不计入匹配'}, tasks:[{"type":"项目","level":"进阶","title":"按官方文档给读多写少接口加 Redis 缓存，写清穿透 / 击穿 / 一致性方案并对比压测","time":"2–3 天","link":"https://redis.io/docs/latest/develop/"},{"type":"入门","level":"入门","title":"用 Docker 起一个 Redis，跑通读写、过期策略与 key 命名设计","time":"1 天","link":"https://github.com/topics/redis"},{"type":"对比","level":"进阶","title":"给同一接口做「直连数据库 / 加缓存」两版压测，记录 QPS 与延迟差距","time":"1–2 天","link":"https://github.com/topics/caching"}]},
+  {id:'mq', group:'系统与后端', name:'消息队列与异步', plain:'理解削峰、解耦、重复消费与顺序性问题', detail:{scenes:[{tag:'做过',text:'把同步发通知改成投递消息队列，说明失败重试和重复消息怎么处理'},{tag:'用起来',text:'按官方教程跑通一个生产者-消费者例子，让两个服务通过队列解耦'},{tag:'讲得清',text:'能说明为什么某些流程不适合同步等待，以及消息重复时怎么保证结果正确'}], resume:'使用 RabbitMQ / Kafka 改造异步流程，含幂等与重试方案', jd:'熟练使用Redis、RabbitMQ、Kafka等常见中间件；', source:'上海联蔚数字科技 · 后端开发 · 牛客（H10）', note:'仅 1 份 JD 字面提及中间件，无削峰、解耦、重复消费、顺序性要求；此项为通用经验补充，暂不计入匹配'}, tasks:[{"type":"项目","level":"进阶","title":"按 RabbitMQ 官方教程把同步耗时流程改成异步队列，说明失败重试与幂等方案","time":"2–3 天","link":"https://github.com/rabbitmq/rabbitmq-tutorials"},{"type":"入门","level":"入门","title":"本地跑通一个生产者-消费者例子，模拟消息重复并加幂等键处理","time":"1 天","link":"https://github.com/topics/message-queue"},{"type":"对比","level":"入门","title":"写一页笔记对比「同步调用 / 消息队列」在耗时、失败处理与一致性上的差别","time":"半天","link":"https://github.com/topics/rabbitmq"}]},
+  {id:'api', group:'系统与后端', name:'接口与 API 设计', plain:'能定义清晰的请求响应、错误码、幂等性与版本策略', detail:{scenes:[{tag:'做过',text:'为一个小系统设计一份接口文档，写清字段、错误码和幂等键'},{tag:'用起来',text:'按这份文档和前端或同学联调过，过程中按反馈改过字段或错误码'},{tag:'讲得清',text:'能说清接口为什么需要版本号、分页或鉴权，以及后端与前端各自关注什么'}], resume:'设计并输出 OpenAPI 接口文档，支撑前后端并行联调', jd:'配合产品、测试、前端等团队，完成需求评审、技术方案设计、接口开发与联调，确保产品功能按时、按质落地，满足业务迭代需求；', source:'滴滴 · 后端开发 · 官网/内推（H20）', note:'后端侧重设计接口，前端侧重调用与联调'}, tasks:[{"type":"设计","level":"入门","title":"按 OpenAPI 规范为一个小系统设计接口文档：路径、错误码、幂等键与版本策略","time":"1–2 天","link":"https://github.com/OAI/OpenAPI-Specification"},{"type":"联调","level":"入门","title":"用 Postman / curl 按文档调通全部接口，补一份可复制粘贴的示例集合","time":"1 天","link":"https://github.com/topics/rest-api"},{"type":"借鉴","level":"进阶","title":"读一个开源项目的 API 设计与错误码约定，整理一页可以照抄的实践清单","time":"半天","link":"https://github.com/topics/openapi"}]},
+  {id:'sql', group:'数据与工具', name:'SQL 与数据分析', plain:'会多表查询、聚合与窗口函数，能用数据支撑判断', detail:{scenes:[{tag:'做过',text:'在一份业务数据上写多表 JOIN 和窗口函数，算出留存率并给出结论'},{tag:'用起来',text:'用 SQL 给课程或小组项目出过一张统计表，并用小样本核对过数字没错'},{tag:'讲得清',text:'能说清 INNER / LEFT JOIN 的区别，以及一条查询慢可能卡在哪'}], resume:'用 SQL 完成 XX 指标分析 / 看板，输出业务结论', jd:'职位要求：逻辑思维和量化思维强，数据分析能力强，熟练使用Excel和SQL进行数据分析；', source:'字节跳动 · 数据分析师 · 官网/内推（H28）'}, tasks:[{"type":"实战","level":"入门","title":"在 MySQL test_db 示例库写 10 个多表 JOIN / 聚合 / 窗口函数查询并给出业务结论","time":"2–3 天","link":"https://github.com/datacharmer/test_db"},{"type":"分析","level":"进阶","title":"找一份公开电商数据集，算出留存、复购与品类排名并写三句结论","time":"2–3 天","link":"https://github.com/topics/sql"},{"type":"优化","level":"进阶","title":"挑三条慢查询加索引并用 EXPLAIN 对比，记录优化前后的耗时与扫描行数","time":"1 天","link":"https://github.com/topics/mysql"}]},
+  {id:'docker', group:'数据与工具', name:'容器与部署', plain:'能写 Dockerfile 与 compose，把项目一键跑起来', detail:{scenes:[{tag:'做过',text:'把项目打成镜像，用 compose 一键拉起服务和数据库'},{tag:'用起来',text:'用 docker logs / exec 排查过一次容器起不来的原因，并修好配置'},{tag:'讲得清',text:'能说明镜像和容器的区别，以及为什么要用环境变量而不是写死配置'}], resume:'完成容器化部署，编写 Dockerfile 与 compose', jd:'掌握 docker容器化部署，了解k8s。', source:'影石Insta360 · 后端开发 · BOSS直聘（H8）', note:'样本仅 1 份提及「容器化部署」，无 Dockerfile / compose 要求，具体任务为通用经验补充'}, tasks:[{"type":"项目","level":"入门","title":"按官方入门示例给一个开源小项目补 Dockerfile 与 compose，一键起服务并验证健康检查","time":"1–2 天","link":"https://github.com/docker/getting-started"},{"type":"优化","level":"进阶","title":"把一个单阶段镜像改成多阶段构建，对比镜像体积与构建时间的变化","time":"半天","link":"https://docs.docker.com/build/building/multi-stage/"},{"type":"排障","level":"入门","title":"用 docker logs / exec 排查一次容器起不来的问题，写清原因与修复步骤","time":"半天","link":"https://github.com/topics/docker"}]},
+  {id:'cicd', group:'数据与工具', name:'CI/CD 流水线', plain:'能配置自动构建、测试与检查，保证合入质量', detail:{scenes:[{tag:'做过',text:'配一次 push 自动构建并跑测试，失败就阻断合入'},{tag:'用起来',text:'在小组项目里把「手动跑测试」换成自动触发，减少一次合入前漏测'},{tag:'讲得清',text:'能说清自动检查为什么要在合入前做，以及构建失败时怎么定位是哪一步出错'}], resume:'搭建 GitHub Actions 流水线，实现自动构建与测试', jd:'参与持续集成流程中的测试执行与问题排查；', source:'Shopee · 测试开发 · BOSS直聘（H4）', note:'样本仅 1 份提到在持续集成中执行测试，不是搭建流水线；此项为通用经验补充'}, tasks:[{"type":"项目","level":"入门","title":"用官方模板给仓库补 GitHub Actions：自动构建、跑单测、代码检查并在 PR 显示结果","time":"1 天","link":"https://github.com/actions/starter-workflows"},{"type":"实战","level":"入门","title":"给仓库加「PR 必须通过检查才能合入」的分支保护，再提交一次失败代码验证会被拦下","time":"半天","link":"https://docs.github.com/en/actions"},{"type":"优化","level":"进阶","title":"给流水线加依赖 / 构建缓存，对比优化前后的执行耗时","time":"半天","link":"https://github.com/topics/ci-cd"}]},
+  {id:'perf', group:'数据与工具', name:'性能分析与调优', plain:'会用压测和剖析工具定位瓶颈，并用数据验证改进', detail:{scenes:[{tag:'做过',text:'压测一个接口定位慢在哪，优化前后记录 QPS 和 P99 延迟'},{tag:'用起来',text:'针对前端页面做过一次首屏或渲染优化，记录优化前后的加载耗时'},{tag:'讲得清',text:'能说明「先测再改」和「凭感觉改」的差别，并说清这次优化带来的取舍'}], resume:'基于压测与剖析定位瓶颈，优化后 QPS 提升 X%', jd:'结合数据指标驱动和分析，持续进行功能的改进及性能优化；', source:'京东 · 前端开发 · 官网/内推（H27）', note:'后端指 QPS / 吞吐 / 延迟，前端指首屏与渲染性能，按目标岗位准备例子'}, tasks:[{"type":"压测","level":"进阶","title":"用 wrk 压测一个服务，定位瓶颈并优化，记录前后 QPS 与 P99 延迟对比","time":"2–3 天","link":"https://github.com/wg/wrk"},{"type":"前端","level":"入门","title":"用 Lighthouse 测一个页面，做一次首屏优化并记录前后分数与加载时间","time":"1 天","link":"https://github.com/GoogleChrome/lighthouse"},{"type":"梳理","level":"入门","title":"用一张图讲清「压测 → 定位 → 优化 → 回归验证」的完整流程与常见工具","time":"半天","link":"https://github.com/topics/performance"}]},
+  {id:'prd', group:'产品与协作', name:'需求拆解与 PRD', plain:'能把模糊需求写成背景、边界、流程与验收标准', detail:{scenes:[{tag:'做过',text:'选一个校园小痛点，写出背景、边界、主流程和验收标准'},{tag:'用起来',text:'把这份 PRD 拿给开发或同学评审，根据追问补过异常分支或明确过非目标'},{tag:'讲得清',text:'能说清一条需求里「必须做」和「这期不做」的分界线是怎么定的'}], resume:'独立完成 XX 功能 PRD 与原型，推动需求评审落地', jd:'2. 协助编写需求说明、梳理页面流程和交互规则，与设计、研发和测试同学沟通需求细节。', source:'小米 · 互联网产品经理 · 官网/内推（H34）'}, tasks:[{"type":"写 PRD","level":"入门","title":"选一个真实小痛点，按 PRD 模板写背景、边界、主流程和验收标准，附一页原型","time":"2–3 天","link":"https://github.com/topics/prd-template"},{"type":"评审","level":"入门","title":"拿这份 PRD 找 2 位同学或开发者评审，按追问补异常分支与「这期不做」的边界","time":"1 天","link":"https://github.com/topics/product-requirements"},{"type":"仿写","level":"入门","title":"找一份公开的产品需求 / 设计文档，拆出它的结构、流程画法与验收写法","time":"半天","link":"https://github.com/topics/product-management"}]},
+  {id:'user', group:'产品与协作', name:'用户调研与访谈', plain:'能访谈目标用户，区分「说的需求」和「真实行为」', detail:{scenes:[{tag:'做过',text:'访谈 5 名同学，把「他们说的需求」和「实际怎么用」分开记'},{tag:'用起来',text:'发过一份问卷或做过一次可用性测试，把结果整理成可排序的问题清单'},{tag:'讲得清',text:'能举一个「用户说的」和「观察到的行为」不一致的例子，说明你怎么判断'}], resume:'开展 5 场用户访谈，输出需求优先级与洞察报告', jd:'专业能力：熟悉定性及定量的用户研究方法，如：问卷调查、用户访谈、可用性测试、启发式评估、眼动测试等。', source:'腾讯 · 用户研究 · 官网/内推（H31）'}, tasks:[{"type":"访谈","level":"入门","title":"访谈 5 名目标用户，写提纲与逐条纪要，区分「说的需求」和「真实行为」并排优先级","time":"3–5 天","link":"https://github.com/topics/user-interview"},{"type":"问卷","level":"入门","title":"设计一份 10 题以内的问卷，回收 20 份后按用户类型做交叉分析","time":"2–3 天","link":"https://github.com/topics/user-research"},{"type":"可用性测试","level":"进阶","title":"找 3 位同学完成同一个任务，记录卡点与耗时，输出一页改进结论","time":"2 天","link":"https://github.com/topics/usability-testing"}]},
+  {id:'compete', group:'产品与协作', name:'竞品与体验分析', plain:'能按统一维度拆解产品，指出可改进的具体环节', detail:{scenes:[{tag:'做过',text:'选 3 个同类 App，按同一维度对比核心流程并指出一个体验断点'},{tag:'用起来',text:'整理过应用商店评论或用户反馈，归纳出两三类高频问题并排优先级'},{tag:'讲得清',text:'能说明你的改进建议对应哪个具体问题，而不是「功能越多越好」'}], resume:'完成 3 款竞品体验分析，提出可验证的改进建议', jd:'1. 协助开展小米运动健康 App 的用户反馈整理、竞品体验与需求分析，归纳用户问题并提出改进建议。', source:'小米 · 互联网产品经理 · 官网/内推（H34）'}, tasks:[{"type":"分析","level":"入门","title":"选 3 个同类产品按同一维度（用户 / 流程 / 关键指标 / 体验断点）写对比与改进建议","time":"2–3 天","link":"https://github.com/topics/competitive-analysis"},{"type":"评论洞察","level":"入门","title":"收集应用商店或社区 100 条评论，归类高频问题并给出优先级排序","time":"1–2 天","link":"https://github.com/topics/user-feedback"},{"type":"体验报告","level":"入门","title":"完整走一遍某产品核心流程，标出 3 个体验断点并各给一条可验证的改进","time":"1 天","link":"https://github.com/topics/ux"}]},
+  {id:'comm', group:'产品与协作', name:'技术沟通与文档', plain:'能把技术方案讲给非技术成员听，文档让人能接手', detail:{scenes:[{tag:'做过',text:'把一份技术方案讲给不懂代码的同学，让他复述清楚解决了什么问题'},{tag:'用起来',text:'写过一份新人上手文档或原型说明，请同学照着做完后按反馈改过一版'},{tag:'讲得清',text:'能说清文档里哪些信息给研发、哪些给测试或产品看，以及为什么这样分'}], resume:'产出团队可协作执行的文档 / 原型，支撑跨角色评审', jd:'逻辑表达清晰，能将复杂的设计意图转化为团队可协作执行的文档和原型；', source:'米哈游 · 游戏策划 / 制作 · 官网/内推（H63）'}, tasks:[{"type":"写文档","level":"入门","title":"给一个开源项目补新人上手指南，请同学照文档独立跑通并据反馈修订一版","time":"1–2 天","link":"https://github.com/topics/developer-documentation"},{"type":"讲方案","level":"入门","title":"把一份技术方案用 3 分钟讲给非技术同学，请他复述解决了什么问题、代价是什么","time":"半天","link":"https://github.com/topics/technical-writing"},{"type":"写纪要","level":"入门","title":"把一次项目讨论整理成「问题 - 选项 - 结论」的一页纪要，发给参与者确认","time":"半天","link":"https://github.com/topics/documentation"}]},
+  {id:'biz', group:'业务与转型', name:'商业与业务理解', plain:'看得懂业务怎么运转、关键环节在哪，能拆出可优化点', detail:{scenes:[{tag:'做过',text:'选一个熟悉的产品，画清谁付费、价值怎么流转、哪一环最脆弱'},{tag:'用起来',text:'收集过几名真实用户的反馈，把零散诉求归成一类共性需求并说明理由'},{tag:'讲得清',text:'能说清一个需求为什么优先做、另一个为什么往后放，依据是什么'}], resume:'完成 XX 业务调研与需求分析，判断需求优先级', jd:'进行业务调研和客户反馈收集，提炼通用需求并判断优先级，推进销售或客户的痛点问题持续解决。', source:'腾讯 · 技术产品经理 · 官网/内推（H32）'}, tasks:[{"type":"拆解","level":"入门","title":"选一个熟悉的产品写 1 页业务拆解：用户、价值闭环、关键环节与一个可优化点","time":"1 天","link":"https://github.com/topics/business-analysis"},{"type":"调研","level":"入门","title":"收集 10 位用户的真实反馈，归纳共性需求并说明为什么先做这一个","time":"1–2 天","link":"https://github.com/topics/market-research"},{"type":"看模式","level":"进阶","title":"画一张某产品的收入 / 成本结构草图，指出最脆弱的一环和一个可行的改法","time":"半天","link":"https://github.com/topics/business"}]},
+  {id:'growth', group:'业务与转型', name:'增长与运营方法', plain:'懂渠道、转化漏斗、留存与 A/B 测试，能用实验验证动作', detail:{scenes:[{tag:'做过',text:'为一个小产品画出拉新到留存的漏斗，提一个能用 A/B 验证的假设'},{tag:'用起来',text:'参与过一次社团或产品拉新活动，记录过渠道来源与转化数据'},{tag:'讲得清',text:'能说清一个增长动作「算不算有效」该怎么判断，而不是只看参与人数'}], resume:'参与增长活动策划与漏斗优化，通过实验验证效果', jd:'3. 用户增长与创新营销参与用户增长活动策划、渠道拓展、内容营销及社群运营，探索有创意、低成本的用户增长方式。', source:'阿里巴巴 · 运营 / 增长 · 官网/内推（H33）'}, tasks:[{"type":"方案","level":"入门","title":"为一个小产品设计拉新→激活→留存漏斗，写出 3 个可测假设与对应 A/B 实验方案","time":"2–3 天","link":"https://github.com/topics/a-b-testing"},{"type":"复盘","level":"入门","title":"记录一次社团或校园活动的渠道来源与转化，写一页复盘：哪一步流失最多","time":"1–2 天","link":"https://github.com/topics/growth"},{"type":"实验","level":"进阶","title":"用一份公开数据算一次 A/B 实验的显著性，并解释结果能不能上结论","time":"1 天","link":"https://github.com/topics/analytics"}]},
+  {id:'visual', group:'业务与转型', name:'数据可视化与报告', plain:'能把分析结果做成图表和结论，让非技术成员看懂', detail:{scenes:[{tag:'做过',text:'把一份原始数据做成 3–5 张有结论的图表，给非技术同学看'},{tag:'用起来',text:'用 Excel / 透视表或看板工具维护过一份定期更新的指标表'},{tag:'讲得清',text:'能区分「数据说明了什么」和「我推测的原因」，并说明图表为什么选这种类型'}], resume:'搭建指标看板 / 输出分析报告，支持业务监控与评估', jd:'参与抖音数据分析工作，搭建指标体系和数据看板，对业务表现进行敏捷有效的监控与评估；', source:'字节跳动 · 数据分析师 · 官网/内推（H28）'}, tasks:[{"type":"报告","level":"入门","title":"用一份公开数据集做 5 页分析报告（图表 + 结论 + 建议），给非技术同学看并收反馈","time":"2–3 天","link":"https://github.com/topics/data-visualization"},{"type":"看板","level":"入门","title":"用 Excel 或在线表格搭一张指标看板，含趋势、构成与同比","time":"1–2 天","link":"https://github.com/topics/dashboard"},{"type":"选图表","level":"入门","title":"挑 3 种图表各画一张，说明各自适合表达什么关系、不适合什么","time":"半天","link":"https://github.com/topics/visualization"}]},
+  {id:'push', group:'业务与转型', name:'跨团队推进与排期', plain:'能协调多方、定优先级、盯节点并提前暴露风险', detail:{scenes:[{tag:'做过',text:'在小组项目里排出里程碑、盯风险，延期前提前同步'},{tag:'用起来',text:'主持过一次需求或进度对齐，把分歧写成「问题 - 选项 - 结论」并推动拍板'},{tag:'讲得清',text:'能举一次延期或阻塞的处理过程，说明你怎么调整优先级而不是事后解释'}], resume:'统筹 XX 项目排期与跨团队协同，保障里程碑按期交付', jd:'项目里程碑管理：负责世界模型项目整体推进，统筹引擎、客户端、数据看板研发进度，保障各阶段里程碑按期交付；', source:'腾讯 · 技术项目管理 · 牛客（H55）'}, tasks:[{"type":"推进","level":"入门","title":"主导一次 ≥3 人小组项目的排期与周报：拆任务、定里程碑，记录一次风险与处理","time":"贯穿项目","link":"https://github.com/topics/project-management"},{"type":"搭流程","level":"入门","title":"给小组项目搭一套任务看板（待办 / 进行中 / 阻塞 / 完成），约定周会节奏","time":"半天","link":"https://github.com/topics/project-planning"},{"type":"对齐","level":"进阶","title":"组织一次需求对齐会，把分歧写成「问题 - 选项 - 结论」并推动拍板","time":"1 天","link":"https://github.com/topics/agile"}]},
+  {id:'game', group:'业务与转型', name:'游戏玩法与数值设计', plain:'能设计核心玩法、关卡节奏与数值体系，并写成文档', detail:{scenes:[{tag:'做过',text:'写一份玩法与数值设计文档，找 3 人试玩后按卡点改一版'},{tag:'用起来',text:'设计过一关的关卡节奏或一套成长数值，能说明难度曲线为什么这么排'},{tag:'讲得清',text:'能根据试玩记录指出玩家在哪一环流失，并说清改动怎么针对这个点'}], resume:'负责 XX 玩法 / 系统设计，完成试玩验证与数值迭代', jd:'1、参与游戏各个模块从概念到落地的完整设计，包括但不限于玩法、关卡、系统、数值、世界观等模块，为玩家带来独特的游戏体验；', source:'腾讯 · 游戏策划 / 制作 · 官网/内推（H30）'}, tasks:[{"type":"写文档","level":"入门","title":"写 3 页小游戏玩法与数值设计文档（核心循环、关卡节奏、成长曲线），找 3 人试玩迭代","time":"1 周","link":"https://github.com/topics/game-design-document"},{"type":"拆解","level":"入门","title":"选一款喜欢的游戏，拆一关的节奏与数值，写成 1 页分析：为什么这里会卡住","time":"1–2 天","link":"https://github.com/topics/game-design"},{"type":"做原型","level":"进阶","title":"用 Godot / Unity / 网页做一个 5 分钟可玩的小原型，找 3 人试玩并记录卡点","time":"1 周","link":"https://github.com/topics/game-development"}]},
+];
+
+const JOBS = [
+  {id:'backend', name:'后端开发', desc:'服务端、存储、中间件', required:['lang','dsa','db','api','perf','comm'], bonus:['linux','git','docker','net','os','sql'], basis:'6/6 lang/perf；高阶项降加分'},
+  {id:'frontend', name:'前端开发', desc:'Web 应用与工程化', required:['lang','net','perf','comm'], bonus:['git','api','visual','prd'], basis:'5/6 lang/comm；dsa 未出现'},
+  {id:'qa', name:'测试开发', desc:'自动化测试与质量平台', required:['test','lang','api','sql'], bonus:['linux','net','cicd','perf','comm'], basis:'6/6 test；接口与自动化为主'},
+  {id:'data', name:'数据 / 算法应用', desc:'数据分析、推荐与 AI 工程', required:['lang','dsa','sql'], bonus:['perf','compete','comm','push','biz'], basis:'方向发散；lang 为唯一硬门槛'},
+  {id:'tpm', name:'技术产品经理', desc:'AI 工具、数据与模型效果产品', required:['prd','sql','compete','comm'], bonus:['biz','user','push','lang'], basis:'AI/数据/评测为主；编程仅加分'},
+  {id:'pm', name:'互联网产品经理', desc:'C 端 / B 端产品规划', required:['prd','sql','user','comm','push'], bonus:['compete','biz','growth'], basis:'6/6 prd/comm/push；需求闭环'},
+  {id:'uxr', name:'用户研究', desc:'用户洞察与体验评估', required:['user','sql','compete','comm'], bonus:['visual','prd','push','biz'], basis:'6/6 user；定量分析入必备'},
+  {id:'analyst', name:'数据分析师', desc:'业务指标与实验分析', required:['sql','biz','visual'], bonus:['lang','dsa','comm','push','growth'], basis:'6/6 sql/biz；指标与归因'},
+  {id:'gameplan', name:'游戏策划 / 制作', desc:'玩法、系统与关卡设计', required:['game','prd','compete','push'], bonus:['user','comm','sql','lang'], basis:'6/6 game；玩法与系统文档'},
+  {id:'ops', name:'运营 / 增长', desc:'内容、活动与用户增长', required:['growth','user','comm','push'], bonus:['sql','biz','compete'], basis:'6/6 growth；用户洞察+复盘'},
+  {id:'tpmo', name:'技术项目管理', desc:'研发排期与交付协调', required:['push','comm'], bonus:['sql','visual','biz','prd'], basis:'6/6 push/comm；研发与交付两类'}
+];
+/* 岗位大方向科普与倾向小测：仅用于首次入口的引导，推荐结果映射到上面的岗位 id */
+const DIRECTIONS = [
+  {key:'frontend', name:'前端开发', jobs:['frontend'],
+   what:'做网页和 App 里你能看到、点到的那一层',
+   scene:'刷小程序时滑动的页面、点外卖时的店铺列表和「下单」按钮、网页上滑过会动起来的横幅，大多都是前端写出来的，以后端接口传来的数据为原料。',
+   demo:'frontend'},
+  {key:'backend', name:'后端开发', jobs:['backend'],
+   what:'做页面背后看得见的逻辑、接口和数据处理',
+   scene:'你点下「下单」，这个请求要先算清价格、查库存、写订单，再返回结果给页面。这一整套跑在服务器上的逻辑和数据表，就是后端在管。',
+   demo:'backend'},
+  {key:'qa', name:'测试开发', jobs:['qa'],
+   what:'用自动化脚本提前把问题找出来，让功能上线前是稳的',
+   scene:'App 每次发版前要把上百个操作都跑一遍：登录、下单、退款、切换网络。靠人一个个点太慢也容易漏，所以把重复验证写成脚本，让它自动跑、自动报问题。',
+   demo:'qa'},
+  {key:'data', name:'数据与算法', jobs:['data','analyst'],
+   what:'让数据变成结论，或让推荐和模型更准',
+   scene:'你刷到的内容为什么刚好是你感兴趣的、月底报告里「哪类商品涨得最多」怎么算出来、短视频的配乐和画面怎么自动对上，背后都有数据分析和算法。',
+   demo:'data'},
+  {key:'product', name:'产品 / 用研 / 运营', jobs:['pm','tpm','uxr','ops'],
+   what:'决定做什么、给谁做、怎么让人用起来',
+   scene:'一个功能从「有人提了一嘴」到「真的上线」要经过定需求、画流程、评方案、拉新推广。产品负责想清楚做成什么样，用研负责问清用户要什么，运营负责让更多人用起来。',
+   demo:'product'},
+  {key:'gameplan', name:'游戏策划', jobs:['gameplan'],
+   what:'设计游戏的玩法、关卡和数值规则',
+   scene:'一个关卡为什么越往后越难、打一只怪掉多少经验、抽卡概率怎么定、新手前十分钟怎么留住人，都是策划先写成表格和文档，再反复试玩调整的。',
+   demo:'gameplan'},
+  {key:'tpmo', name:'技术项目管理', jobs:['tpmo'],
+   what:'协调开发、算法、设计，让项目按时交付',
+   scene:'一个功能要设计、前端、后端、测试、算法一起做。谁先做、什么时候交、卡住了找谁，需要有人拆好排期、盯住风险，避免做到一半才发现来不及。',
+   demo:'tpmo'}
+];
+
+/* 倾向小测：每题选最像你的一个；选项 d 指向方向，w 为权重（默认 1，-2 用于反向排除） */
+const QUIZ = [
+  {q:'小组作业里，你更愿意主动揽哪一部分？', opts:[
+    {t:'把界面做得清爽好用', d:'frontend'},
+    {t:'写背后的逻辑、接口和数据处理', d:'backend'},
+    {t:'检查问题、写测试用例保证不出错', d:'qa'},
+    {t:'定下来要做什么、协调大家推进', d:'product'},
+    {t:'设计玩法、关卡或数值规则', d:'gameplan'}
+  ]},
+  {q:'拿到一个从没见过的小工具，你更好奇什么？', opts:[
+    {t:'它的页面怎么排版、动效怎么做的', d:'frontend'},
+    {t:'它背后怎么存数据、怎么跑这么快', d:'backend'},
+    {t:'它哪里会出问题、边界情况怎么处理', d:'qa'},
+    {t:'它帮谁解决了什么问题、为什么有人用', d:'product'},
+    {t:'它为什么好玩、让人想一直用下去', d:'gameplan'}
+  ]},
+  {q:'下面哪种「做出成果」的时刻最让你有成就感？', opts:[
+    {t:'页面一点就开、动效顺滑', d:'frontend'},
+    {t:'系统稳定跑起来、数据没出错', d:'backend'},
+    {t:'发现一个隐蔽问题并把它修掉', d:'qa'},
+    {t:'从一堆数据里得出一个靠谱结论', d:'data'},
+    {t:'一个想法落地成大家在用的功能', d:'product'}
+  ]},
+  {q:'如果让你在项目里挑一个角色，你会选？', opts:[
+    {t:'写代码把核心功能做出来的人', d:'backend'},
+    {t:'盯进度、排计划，让项目按时交付的人', d:'tpmo'},
+    {t:'搞清楚用户到底要什么的人', d:'product'},
+    {t:'负责数据统计和效果复盘的人', d:'data'},
+    {t:'把方案讲清楚、写文档做展示的人', d:'product'}
+  ]},
+  {q:'哪类内容你更愿意花时间看？', opts:[
+    {t:'技术教程、工具使用', d:'backend'},
+    {t:'行业分析、商业案例', d:'product'},
+    {t:'游戏攻略、玩法拆解', d:'gameplan'},
+    {t:'用户访谈、消费心理', d:'product'},
+    {t:'效率方法、项目复盘', d:'tpmo'}
+  ]},
+  {q:'哪种事你最不想长期做？', opts:[
+    {t:'反复调样式、兼容各种浏览器', d:'frontend', w:-2},
+    {t:'长时间盯日志、排查线上故障', d:'backend', w:-2},
+    {t:'不停开会、跟各方对齐需求', d:'product', w:-2},
+    {t:'整天算数字、做表格', d:'data', w:-2},
+    {t:'憋创意、写大量设定文档', d:'gameplan', w:-2},
+    {t:'催别人交东西、追进度', d:'tpmo', w:-2}
+  ]},
+  {q:'做完一件事，你最希望听到哪句反馈？', opts:[
+    {t:'「这界面真顺手」', d:'frontend'},
+    {t:'「系统很稳，没出过问题」', d:'backend'},
+    {t:'「还好你提前发现了那个问题」', d:'qa'},
+    {t:'「这个结论帮我们做了决定」', d:'data'},
+    {t:'「按你的排期，我们真的按时交付了」', d:'tpmo'},
+    {t:'「这个玩法 / 活动效果不错」', d:'gameplan'}
+  ]}
+];
+/* ============ 数据区结束 ============ */
+
+/* 仅控制左栏展示顺序与分层，不改变能力 id、岗位矩阵与匹配权重 */
+const LAYERS = [
+  {key:'tech', name:'专业硬技能', hint:'课程与工程实践为主，区分技术岗门槛', ids:['dsa','os','net','db','lang','git','test','linux','concur','cache','mq','api','sql','docker','cicd','perf']},
+  {key:'domain', name:'产品与业务方法', hint:'产品 / 用研 / 策划 / 运营岗的专业方法', ids:['prd','user','compete','growth','game']},
+  {key:'general', name:'通用协作与表达', hint:'各岗位高频要求，区分度低，靠项目与实习积累', ids:['comm','biz','push','visual']}
+];
+
+const STORE_KEY = 'skillmap_v1';
+let state = {selected:[], introSeen:false, entered:false, recommend:[], mode:'ability', targetJob:'tpm', langPick:'', langOther:[], leftCollapsed:false};
+try{
+  const saved = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
+  if(saved && Array.isArray(saved.selected)) state = Object.assign(state, saved);
+}catch(e){}
+function save(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(e){} }
+let abilityScrollY = 0;
+let abilityLeftCollapsed = false;
+function scrollToJobPanel(){
+  const el = document.getElementById('right');
+  if(!el) return;
+  let top = 0;
+  try{ top = Math.max(0, (el.getBoundingClientRect().top || 0) + (window.scrollY || 0) - 16); }catch(e){}
+  try{ window.scrollTo({top, behavior:'smooth'}); }
+  catch(e){ try{ window.scrollTo(0, top); }catch(_){} }
+}
+const capById = Object.fromEntries(CAPABILITIES.map(c => [c.id, c]));
+/* 一门主力语言：先选语言，再给该语言对应的练法与入口 */
+const LANGS = [
+  {key:'cpp', name:'C++', fit:'后端 / 游戏客户端 / 基础架构', tasks:[
+    {type:'做项目', level:'入门', title:'用 C++ 写一个带 CLI、GoogleTest 单测与 README 的小工具（如目录生成器），用 CMake 组织并发布到 GitHub', time:'3–5 天', link:'https://cmake.org/cmake/help/latest/guide/tutorial/index.html'},
+    {type:'复刻', level:'进阶', title:'用 C++ 从零写一个 JSON 解析器（递归下降 + 错误处理），再对照开源实现补单测', time:'1 周', link:'https://github.com/codecrafters-io/build-your-own-x'},
+    {type:'刷题', level:'入门', title:'用 C++ 按专题刷 20 道入门题，重点练熟 STL 容器、字符串与异常处理', time:'1 周', link:'https://github.com/TheAlgorithms/C-Plus-Plus'},
+    {type:'读源码', level:'进阶', title:'挑一个 1k 行以内的 C++ 开源小项目通读并修一个 good first issue，记录读懂它的路径', time:'1 周', link:'https://github.com/topics/good-first-issue?l=c%2B%2B'}
+  ]},
+  {key:'java', name:'Java', fit:'后端 / 安卓 / 大数据', tasks:[
+    {type:'做项目', level:'入门', title:'用 Java（Maven 或 Gradle）写一个带 CLI、JUnit 单测与 README 的小工具，发布到 GitHub', time:'3–5 天', link:'https://maven.apache.org/guides/getting-started/index.html'},
+    {type:'复刻', level:'进阶', title:'用 Java 从零复刻一个 JSON 解析器或简易 HTTP 客户端，再用标准库对照补测试', time:'1 周', link:'https://github.com/codecrafters-io/build-your-own-x'},
+    {type:'刷题', level:'入门', title:'用 Java 按专题刷 20 道入门题，重点练熟集合框架、字符串与异常处理', time:'1 周', link:'https://github.com/TheAlgorithms/Java'},
+    {type:'读源码', level:'进阶', title:'通读一个 1k 行以内的 Java 开源小项目并修一个 good first issue', time:'1 周', link:'https://github.com/topics/good-first-issue?l=java'}
+  ]},
+  {key:'go', name:'Go', fit:'后端 / 云原生 / 基础架构', tasks:[
+    {type:'做项目', level:'入门', title:'用 Go 写一个带子命令、表驱动单测与 README 的 CLI 小工具（语法可对照 Go by Example）', time:'3–5 天', link:'https://gobyexample.com/'},
+    {type:'复刻', level:'进阶', title:'用 Go 从零写一个简易 HTTP 服务器或 JSON 解析器，再对照标准库 net/http 的实现', time:'1 周', link:'https://github.com/codecrafters-io/build-your-own-x'},
+    {type:'刷题', level:'入门', title:'用 Go 按专题刷 20 道入门题，重点练熟 slice / map、接口与错误处理', time:'1 周', link:'https://github.com/TheAlgorithms/Go'},
+    {type:'读源码', level:'进阶', title:'通读一个 1k 行以内的 Go 开源小项目并修一个 good first issue', time:'1 周', link:'https://github.com/topics/good-first-issue?l=go'}
+  ]},
+  {key:'ts', name:'JavaScript / TypeScript', fit:'前端 / 全栈 / Node 工具', tasks:[
+    {type:'做项目', level:'入门', title:'用 TypeScript 写一个带命令行参数解析、单测与 README 的 Node CLI 工具，发布到 GitHub', time:'3–5 天', link:'https://www.typescriptlang.org/docs/handbook/intro.html'},
+    {type:'复刻', level:'进阶', title:'用 TS 从零复刻一个小工具（JSON 解析器 / 简易 HTTP 客户端 / 状态管理），再对照开源实现', time:'1 周', link:'https://github.com/codecrafters-io/build-your-own-x'},
+    {type:'刷题', level:'入门', title:'用 JS / TS 按专题刷 20 道入门题，重点练熟数组、字符串与 Promise 异步处理', time:'1 周', link:'https://github.com/TheAlgorithms/JavaScript'},
+    {type:'类型专项', level:'进阶', title:'做 10 道 type-challenges 入门题，把泛型、联合类型与类型收窄练熟', time:'3–5 天', link:'https://github.com/type-challenges/type-challenges'},
+    {type:'读源码', level:'进阶', title:'通读一个 1k 行以内的 TS / JS 开源小项目并修一个 good first issue', time:'1 周', link:'https://github.com/topics/good-first-issue?l=typescript'}
+  ]},
+  {key:'python', name:'Python', fit:'数据 / 算法 / 脚本与自动化', tasks:[
+    {type:'做项目', level:'入门', title:'用 Python 写一个带 argparse、pytest 单测与 README 的小工具（如文件整理或爬虫脚本）', time:'3–5 天', link:'https://docs.python.org/3/tutorial/'},
+    {type:'复刻', level:'进阶', title:'用 Python 从零复刻一个 JSON 解析器或简易 HTTP 客户端，再对照标准库实现', time:'1 周', link:'https://github.com/codecrafters-io/build-your-own-x'},
+    {type:'刷题', level:'入门', title:'用 Python 按专题刷 20 道入门题，重点练熟列表 / 字典、字符串与异常处理', time:'1 周', link:'https://github.com/TheAlgorithms/Python'},
+    {type:'读源码', level:'进阶', title:'通读一个 1k 行以内的 Python 开源小项目并修一个 good first issue', time:'1 周', link:'https://github.com/topics/good-first-issue?l=python'}
+  ]}
+];
+function mkLang(key, name, fit, links, extra){
+  extra = extra || {};
+  const build = 'https://github.com/codecrafters-io/build-your-own-x';
+  return {key, name, fit, tasks:[
+    {type:'做项目', level:'入门', title:extra.project || `用 ${name} 写一个带 CLI、单测与 README 的小工具（如目录生成器），发布到 GitHub`, time:'3–5 天', link:links.project},
+    {type:'复刻', level:'进阶', title:extra.remake || `用 ${name} 从零复刻一个 JSON 解析器或简易 HTTP 客户端，再对照开源实现`, time:'1 周', link:links.remake || build},
+    {type:'刷题', level:'入门', title:extra.algo || `用 ${name} 按专题刷 20 道入门题，重点练熟集合、字符串与错误处理`, time:'1 周', link:links.algo},
+    extra.extra || null,
+    {type:'读源码', level:'进阶', title:extra.src || `通读一个 1k 行以内的 ${name} 开源小项目并修一个 good first issue`, time:'1 周', link:links.src}
+  ].filter(Boolean)};
+}
+LANGS.push(
+  mkLang('csharp', 'C#', '后端 / 游戏（Unity）/ 桌面', {
+    project:'https://github.com/quozd/awesome-dotnet',
+    algo:'https://github.com/TheAlgorithms/C-Sharp',
+    src:'https://github.com/topics/good-first-issue?l=csharp'
+  }, {remake:'用 C# 从零复刻一个 JSON 解析器或简易 HTTP 客户端，再对照 .NET 标准库'}),
+  mkLang('c', 'C', '系统 / 嵌入式 / 基础架构', {
+    project:'https://github.com/inputsh/awesome-c',
+    algo:'https://github.com/TheAlgorithms/C',
+    src:'https://github.com/topics/good-first-issue?l=c'
+  }, {remake:'用 C 从零写一个简易 HTTP 服务器或 JSON 解析器，再对照开源实现'}),
+  mkLang('rust', 'Rust', '系统 / 后端 / 基础架构', {
+    project:'https://github.com/rust-unofficial/awesome-rust',
+    algo:'https://github.com/TheAlgorithms/Rust',
+    src:'https://github.com/topics/good-first-issue?l=rust'
+  }, {remake:'用 Rust 从零复刻一个 JSON 解析器或简易 HTTP 客户端，体会所有权与错误处理'}),
+  mkLang('kotlin', 'Kotlin', '安卓 / 后端（JVM）', {
+    project:'https://github.com/KotlinBy/awesome-kotlin',
+    algo:'https://github.com/TheAlgorithms/Kotlin',
+    src:'https://github.com/topics/good-first-issue?l=kotlin'
+  }),
+  mkLang('swift', 'Swift', 'iOS / macOS 客户端', {
+    project:'https://github.com/matteocrippa/awesome-swift',
+    algo:'https://github.com/TheAlgorithms/Swift',
+    src:'https://github.com/topics/good-first-issue?l=swift'
+  }),
+  mkLang('dart', 'Dart / Flutter', '跨端 / 移动客户端', {
+    project:'https://github.com/yissachar/awesome-dart',
+    algo:'https://github.com/TheAlgorithms/Dart',
+    src:'https://github.com/topics/good-first-issue?l=dart'
+  }, {project:'用 Dart / Flutter 写一个带表单校验、单测与 README 的小应用（如记账或待办）', remake:'用 Dart 从零写一个小小的状态管理或命令行工具，再对照官方示例与开源实现'}),
+  mkLang('php', 'PHP', '后端 / Web 建站', {
+    project:'https://github.com/ziadoz/awesome-php',
+    algo:'https://github.com/TheAlgorithms/PHP',
+    src:'https://github.com/topics/good-first-issue?l=php'
+  }),
+  mkLang('ruby', 'Ruby', '后端 / Web 开发 / 脚本', {
+    project:'https://github.com/markets/awesome-ruby',
+    algo:'https://github.com/TheAlgorithms/Ruby',
+    src:'https://github.com/topics/good-first-issue?l=ruby'
+  }),
+  mkLang('scala', 'Scala', '大数据（Spark / Flink）/ 后端', {
+    project:'https://github.com/lauris/awesome-scala',
+    algo:'https://github.com/TheAlgorithms/Scala',
+    src:'https://github.com/topics/good-first-issue?l=scala'
+  }, {project:'用 Scala 写一个带 CLI、ScalaTest 单测与 README 的小工具，发布到 GitHub'}),
+  mkLang('lua', 'Lua', '游戏客户端 / 脚本 / 嵌入式扩展', {
+    project:'https://github.com/LewisJEllis/awesome-lua',
+    algo:'https://leetcode.cn/problemset/',
+    src:'https://github.com/topics/good-first-issue?l=lua'
+  }, {algo:'用 Lua 按专题刷 20 道入门题，重点练熟表、字符串与元表'})
+);
+const LANG_ORDER = ['cpp','java','python','ts','go','csharp','c','rust','kotlin','swift','dart','php','ruby','scala','lua'];
+LANGS.sort((a,b) => LANG_ORDER.indexOf(a.key) - LANG_ORDER.indexOf(b.key));
+const LANG_BY_KEY = Object.fromEntries(LANGS.map(l => [l.key, l]));
+const has = id => state.selected.includes(id);
+function score(job){
+  const req = job.required.filter(has).length;
+  const bon = job.bonus.filter(has).length;
+  const pct = Math.round((req*2 + bon) / (job.required.length*2 + job.bonus.length) * 100);
+  return {req, bon, pct, total:job.required.length+job.bonus.length};
+}
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+function renderLeft(){
+  const placed = new Set(LAYERS.flatMap(l => l.ids));
+  const layers = [...LAYERS, ...CAPABILITIES.filter(c => !placed.has(c.id)).map(c => ({key:'other', name:c.group, hint:'', ids:[c.id]}))];
+  const html = layers.map(l => `
+    <div class="layer" data-layer="${l.key}">
+      <div class="layer-head"><span class="layer-name">${esc(l.name)}</span><span class="layer-count">${l.ids.length} 项</span><span class="layer-hint">${esc(l.hint)}</span></div>
+      ${l.ids.map(id => capById[id]).filter(Boolean).map(c => `
+        <div class="item ${has(c.id) ? 'checked' : ''}">
+          <label class="item-main">
+            <input type="checkbox" data-cap="${c.id}" ${has(c.id) ? 'checked' : ''}>
+            <span class="item-body"><span class="item-name">${esc(c.name)}</span><span class="item-plain">${esc(c.plain)}</span></span>
+          </label>
+          ${c.detail ? `<button class="detail-toggle" type="button" data-detail="${c.id}">如何判断 ↗</button>` : ''}
+        </div>`).join('')}
+    </div>`).join('');
+  const collapsed = !!state.leftCollapsed;
+  document.getElementById('left').innerHTML = `
+    <div class="card-h left-head${collapsed ? ' tight' : ''}">
+      <h2>我的能力清单 <span class="left-count">已勾选 ${state.selected.length} / ${CAPABILITIES.length}</span></h2>
+      <div class="left-head-right">
+        ${collapsed ? '' : '<span class="meta">点「如何判断」看场景与 JD 依据</span>'}
+        <button class="collapse-btn" type="button" id="toggleLeft" aria-expanded="${collapsed ? 'false' : 'true'}">${collapsed ? '展开清单 ▾' : '收起清单 ▴'}</button>
+      </div>
+    </div>
+    <div class="left-body${collapsed ? ' collapsed' : ''}">
+      ${html}
+      <div style="margin-top:14px"><button class="link-btn" id="reset">清空重选</button></div>
+    </div>`;
+  document.getElementById('toggleLeft').addEventListener('click', () => {
+    state.leftCollapsed = !state.leftCollapsed;
+    abilityLeftCollapsed = state.leftCollapsed;
+    save(); render();
+  });
+  document.querySelectorAll('[data-cap]').forEach(el => el.addEventListener('change', () => {
+    const id = el.dataset.cap;
+    state.selected = el.checked ? [...state.selected, id] : state.selected.filter(x => x !== id);
+    save(); render();
+  }));
+  document.querySelectorAll('[data-detail]').forEach(el => el.addEventListener('click', () => {
+    const id = el.dataset.detail;
+    if(state.introSeen) showDetail(id); else showIntro(id);
+  }));
+  document.getElementById('reset').addEventListener('click', () => {
+    state.selected = []; save(); render();
+  });
+}
+
+/* ============ 说明弹窗：首次一次性说明 + 单项能力详情 ============ */
+const modalMask = document.getElementById('modalMask');
+const modalBox = document.getElementById('modalBox');
+const confirmMask = document.getElementById('confirmMask');
+const confirmBox = document.getElementById('confirmBox');
+function openModal(html){
+  modalBox.innerHTML = html;
+  modalMask.hidden = false;
+  document.body.style.overflow = 'hidden';
+  modalBox.querySelectorAll('[data-modal-close]').forEach(el => el.addEventListener('click', closeModal));
+}
+function commitIntroRead(){
+  const cb = modalBox.querySelector('#introDontShow');
+  if(cb && cb.checked && !state.introSeen){ state.introSeen = true; save(); }
+}
+function closeModal(){
+  hideDoneConfirm();
+  commitIntroRead();
+  modalMask.hidden = true;
+  modalBox.innerHTML = '';
+  document.body.style.overflow = '';
+}
+function hideDoneConfirm(){
+  if(!confirmMask) return;
+  confirmMask.hidden = true;
+  if(confirmBox) confirmBox.innerHTML = '';
+}
+function showDoneConfirm(capId, capName){
+  if(!confirmMask || !confirmBox) return;
+  confirmBox.innerHTML = `
+    <h3 class="confirm-title" id="confirmTitle">确认已完成？</h3>
+    <p class="confirm-text">确认已经练完「${esc(capName)}」了吗？标记后会把这项能力勾进上方「我的能力清单」，并从当前岗位的缺口里移除；点错了可在上方取消勾选。</p>
+    <div class="confirm-actions">
+      <button class="modal-btn-ghost" type="button" id="doneCancel">再想想</button>
+      <button class="modal-btn-primary" type="button" id="doneOk">确认已完成</button>
+    </div>`;
+  confirmMask.hidden = false;
+  confirmBox.querySelector('#doneCancel').addEventListener('click', hideDoneConfirm);
+  confirmBox.querySelector('#doneOk').addEventListener('click', () => {
+    const cap = markAbilityDone(capId);
+    hideDoneConfirm();
+    closeModal();
+    if(cap) showToast(`已标记「${cap.name}」为已完成，并同步到上方「我的能力清单」；填错了可在上方取消勾选`);
+  });
+}
+let toastTimer = null;
+function showToast(msg){
+  const t = document.getElementById('toast');
+  if(!t) return;
+  t.textContent = msg;
+  t.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.hidden = true; }, 2800);
+}
+function markAbilityDone(id){
+  const cap = capById[id];
+  if(!cap || has(id)) return null;
+  state.selected = [...state.selected, id];
+  save();
+  render();
+  return cap;
+}
+function showIntro(capId){
+  openModal(`
+    <div class="modal-head">
+      <h3 id="modalTitle">关于「如何判断」<span class="modal-sub">首次查看提示 · 勾选「已阅读」后不再重复弹出</span></h3>
+      <button class="modal-close" type="button" data-modal-close aria-label="关闭">×</button>
+    </div>
+    <p class="modal-p"><strong>用途场景</strong>：把你在课程、小组项目里真实做过的事，对照成实习 JD 里 HR 认得出的表述，方便自查「我做的这件事算不算具备这项能力、该怎么表达」。每项给出「做过 / 用起来 / 讲得清」三个角度，对照自己最贴近的 1–2 条即可，不必全中。</p>
+    <p class="modal-p"><strong>仅供参考</strong>：矩阵依据 66 份真实实习 JD（11 岗 × 6 份，大厂官网主参照，统计日期 2026-12-30），是参考诊断而非权威标准，也不等同于录用门槛。</p>
+    <p class="modal-p"><strong>局限性</strong>：</p>
+    <ul class="modal-list">
+      <li>不代写、不包装简历，只写确实做过的经历；示例中的「XX」「X%」需替换为真实项目名与数据。</li>
+      <li>11 项能力样本支撑不足或跨岗含义不同（如并发 / 缓存 / 消息队列在实习样本中几乎不出现，操作系统 / Git / 容器 / CI 仅 1–2 份基础表述），相关场景与写法属通用经验补充，详情中逐项标注。</li>
+      <li>场景与写法尚未经真实用户试用验证，岗位要求也会随招聘周期变化，请以目标岗位 JD 原文为准。</li>
+    </ul>
+    <label class="modal-check"><input type="checkbox" id="introDontShow"> 已阅读以上说明，下次不再提醒</label>
+    <div class="modal-actions">
+      <button class="modal-btn-ghost" type="button" data-modal-close>关闭</button>
+      <button class="modal-btn-primary" type="button" id="modalIntroGo">知道了，查看具体说明</button>
+    </div>`);
+  document.getElementById('modalIntroGo').addEventListener('click', () => {
+    commitIntroRead();
+    showDetail(capId);
+  });
+}
+function showDetail(capId){
+  const c = capById[capId];
+  if(!c || !c.detail) return;
+  openModal(`
+    <div class="modal-head">
+      <h3 id="modalTitle">${esc(c.name)}<span class="modal-sub">如何判断 · ${esc(c.group)}</span></h3>
+      <button class="modal-close" type="button" data-modal-close aria-label="关闭">×</button>
+    </div>
+    <div class="detail-scenes">
+      ${c.detail.scenes.map(s => `<div class="scene-row"><span class="scene-tag">${esc(s.tag)}</span><span>${esc(s.text)}</span></div>`).join('')}
+    </div>
+    <div class="detail-row"><span class="detail-label">JD 对应写法</span><span>${esc(c.detail.resume)}</span></div>
+    <div class="detail-jd"><span class="detail-label">JD 依据</span>${esc(c.detail.jd)}<cite>—— ${esc(c.detail.source)}</cite></div>
+    ${c.detail.note ? `<div class="detail-note">※ ${esc(c.detail.note)}</div>` : ''}
+    <div class="modal-actions"><button class="modal-btn-primary" type="button" data-modal-close>关闭</button></div>`);
+}
+function bindTaskRandom(){
+  const randBtn = document.getElementById('taskRandom');
+  if(!randBtn) return;
+  randBtn.addEventListener('click', () => {
+    const opts = [...modalBox.querySelectorAll('[data-task-opt]')];
+    if(!opts.length) return;
+    opts.forEach(o => o.classList.remove('picked'));
+    const pick = opts[Math.floor(Math.random() * opts.length)];
+    pick.classList.add('picked');
+    try{ pick.scrollIntoView({block:'nearest'}); }catch(e){}
+  });
+}
+function renderTaskList(c, tasks, lang){
+  const isLang = !!lang;
+  openModal(`
+    <div class="modal-head">
+      <h3 id="modalTitle">${esc(c.name)} · 练手任务<span class="modal-sub">${isLang ? `${esc(lang.name)} · 共 ${tasks.length} 种练法` : `共 ${tasks.length} 种练法，挑一个想做的就行`}</span></h3>
+      <button class="modal-close" type="button" data-modal-close aria-label="关闭">×</button>
+    </div>
+    ${isLang ? `<div class="lang-bar">
+      <span class="lang-bar-tag">${esc(lang.name)}</span>
+      <span class="lang-bar-tip">${esc(lang.fit)}</span>
+      <button class="link-btn" type="button" id="langSwitch">换一门语言 ↺</button>
+    </div>` : ''}
+    <div class="task-opt-list">
+      ${tasks.map((t, i) => `<div class="task-opt" data-task-opt="${i}">
+        <div class="task-opt-head"><span class="task-opt-type">${esc(t.type || '练习')}</span><span class="task-opt-title">${esc(t.title)}</span></div>
+        <div class="task-opt-meta">
+          <span class="task-time">${esc(t.time || '—')}</span>
+          <span class="task-level">${esc(t.level || '入门')}</span>
+          <span class="spacer" style="flex:1"></span>
+          <a class="task-card-link" href="${esc(t.link)}" target="_blank" rel="noopener">打开入口 ↗</a>
+        </div>
+      </div>`).join('')}
+    </div>
+    <div class="modal-actions">
+      ${has(c.id) ? '<span class="modal-done-tag">✓ 已在上方能力清单中</span>' : '<button class="modal-done-btn" type="button" id="taskDoneBtn">✓ 练完了，标记已完成</button>'}
+      <button class="modal-btn-ghost" type="button" id="taskRandom">随机帮我抽一个</button>
+      <button class="modal-btn-primary" type="button" data-modal-close>关闭</button>
+    </div>`);
+  bindTaskRandom();
+  if(isLang){
+    const sw = document.getElementById('langSwitch');
+    if(sw) sw.addEventListener('click', () => showLangPick(c));
+  }
+  const doneBtn = document.getElementById('taskDoneBtn');
+  if(doneBtn) doneBtn.addEventListener('click', () => showDoneConfirm(c.id, c.name));
+}
+function showLangPick(c){
+  openModal(`
+    <div class="modal-head">
+      <h3 id="modalTitle">${esc(c.name)} · 选一门你想练的语言<span class="modal-sub">选完看对应练法</span></h3>
+      <button class="modal-close" type="button" data-modal-close aria-label="关闭">×</button>
+    </div>
+    <p class="modal-p">拿不准就选课程里写得最多、或目标岗位 JD 里最常出现的那门，之后随时可换。</p>
+    <div class="lang-list">
+      ${LANGS.map(l => `<button class="lang-item" type="button" data-lang-pick="${l.key}">
+        <span class="lang-item-name">${esc(l.name)}</span>
+        <span class="lang-item-tip">${esc(l.fit)}</span>
+      </button>`).join('')}
+      <button class="lang-item lang-item-other" type="button" id="langOtherToggle">其他语言？没有你主力的那门，点这里告诉开发者 →</button>
+      <div class="lang-other-form" id="langOtherForm" hidden>
+        <input class="lang-other-input" id="langOtherInput" type="text" maxlength="30" placeholder="输入语言名，如 MATLAB、Delphi、易语言">
+        <button class="modal-btn-primary" type="button" id="langOtherSubmit">提交给开发者</button>
+      </div>
+      <div class="lang-other-msg" id="langOtherMsg" hidden></div>
+    </div>
+    <div class="modal-actions"><button class="modal-btn-primary" type="button" data-modal-close>关闭</button></div>`);
+  modalBox.querySelectorAll('[data-lang-pick]').forEach(el => el.addEventListener('click', () => {
+    state.langPick = el.dataset.langPick; save();
+    showLangTasks(c);
+  }));
+  const otherToggle = document.getElementById('langOtherToggle');
+  const otherForm = document.getElementById('langOtherForm');
+  const otherInput = document.getElementById('langOtherInput');
+  const otherMsg = document.getElementById('langOtherMsg');
+  if(otherToggle && otherForm){
+    otherToggle.addEventListener('click', () => {
+      otherForm.hidden = !otherForm.hidden;
+      otherToggle.textContent = otherForm.hidden ? '其他语言？没有你主力的那门，点这里告诉开发者 →' : '收起 ↑';
+      if(!otherForm.hidden && otherInput){ try{ otherInput.focus(); }catch(e){} }
+    });
+  }
+  const otherSubmit = document.getElementById('langOtherSubmit');
+  if(otherSubmit && otherInput && otherMsg){
+    otherSubmit.addEventListener('click', () => {
+      const val = otherInput.value.trim().replace(/\s+/g,' ');
+      if(!val){
+        otherMsg.className = 'lang-other-msg';
+        otherMsg.hidden = false;
+        otherMsg.textContent = '先输入一门语言的名字，再点提交。';
+        return;
+      }
+      const list = Array.isArray(state.langOther) ? state.langOther : [];
+      const dup = list.some(x => x.toLowerCase() === val.toLowerCase());
+      if(!dup){ state.langOther = [...list, val].slice(-20); save(); }
+      otherMsg.className = 'lang-other-msg ok';
+      otherMsg.hidden = false;
+      otherMsg.textContent = dup ? `「${val}」之前已经提交过了，开发者会尽快补充对应练法。` : `已记录「${val}」，感谢反馈！开发者后续会补充这门语言的练法与入口。`;
+      otherInput.value = '';
+    });
+    otherInput.addEventListener('keydown', ev => {
+      if(ev.key === 'Enter'){ ev.preventDefault(); otherSubmit.click(); }
+    });
+  }
+}
+function showLangTasks(c){
+  const lang = LANG_BY_KEY[state.langPick];
+  if(!lang){ showLangPick(c); return; }
+  renderTaskList(c, lang.tasks, lang);
+}
+function showTasks(capId){
+  const c = capById[capId];
+  if(!c) return;
+  if(capId === 'lang'){ showLangTasks(c); return; }
+  if(!Array.isArray(c.tasks) || !c.tasks.length) return;
+  renderTaskList(c, c.tasks, null);
+}
+modalMask.addEventListener('click', e => { if(e.target === modalMask) closeModal(); });
+if(confirmMask) confirmMask.addEventListener('click', e => { if(e.target === confirmMask) hideDoneConfirm(); });
+document.addEventListener('keydown', e => {
+  if(e.key !== 'Escape') return;
+  if(confirmMask && !confirmMask.hidden){ hideDoneConfirm(); return; }
+  if(!modalMask.hidden) closeModal();
+});
+
+function renderAbilityMode(){
+  const rank = JOBS.map(j => ({j, s:score(j)})).sort((a,b) => b.s.pct - a.s.pct);
+  const recIds = recommendJobIds();
+  if(!state.selected.length){
+    document.getElementById('right').innerHTML = `
+      <div class="card-h"><h2>岗位判断 · 可胜任岗位（按匹配度）</h2><span class="meta">必备权重 ×2</span></div>
+      <div class="empty">先在上方「我的能力清单」里勾选你会的能力，这里会实时给出各岗位的匹配结果。</div>`;
+    return;
+  }
+  document.getElementById('right').innerHTML = `
+    <div class="card-h"><h2>岗位判断 · 可胜任岗位（按匹配度）</h2><span class="meta">必备权重 ×2</span></div>
+    ${recIds.size ? '<div class="rec-legend"><i></i>倾向小测推荐方向对应的岗位</div>' : ''}
+    ${rank.map(({j, s}) => `
+      <div class="job-card ${recIds.has(j.id) ? 'rec' : ''}">
+        <div class="job-top"><span class="job-name">${esc(j.name)}${recIds.has(j.id) ? ' <span class="rec-tag">倾向推荐</span>' : ''} <span style="font-weight:400;color:var(--sub);font-size:12px">· ${esc(j.desc)}</span></span><span class="score">${s.pct}%</span></div>
+        <div class="bar"><span style="width:${s.pct}%"></span></div>
+        <div class="job-stat"><span>必备 ${s.req}/${j.required.length} · 加分 ${s.bon}/${j.bonus.length}</span>
+          <button class="link-btn" data-jump="${j.id}">查看缺口与练法 →</button></div>
+      </div>`).join('')}`;
+  document.querySelectorAll('[data-jump]').forEach(el => el.addEventListener('click', () => {
+    try{ abilityScrollY = window.scrollY || 0; }catch(e){}
+    abilityLeftCollapsed = !!state.leftCollapsed;
+    state.leftCollapsed = true;
+    state.targetJob = el.dataset.jump; state.mode = 'job'; save(); render();
+    scrollToJobPanel();
+  }));
+}
+
+function renderJobMode(){
+  const job = JOBS.find(j => j.id === state.targetJob) || JOBS[0];
+  const s = score(job);
+  const recIds = recommendJobIds();
+  const rows = [...job.required.map(id => ({id, kind:'must'})), ...job.bonus.map(id => ({id, kind:'bonus'}))];
+  const missing = rows.filter(r => !has(r.id));
+  const capHtml = rows.map(({id, kind}) => {
+    const c = capById[id], ok = has(id);
+    return `<div class="cap-row ${ok ? 'has' : 'miss'}">
+      <div><div class="cap-title">${esc(c.name)}
+        <span class="badge ${kind}">${kind === 'must' ? '必备' : '加分'}</span>
+        <span class="badge ${ok ? 'has' : 'miss'}">${ok ? '已具备' : '待补齐'}</span></div>
+        <div class="cap-plain">${esc(c.plain)}</div></div></div>`;
+  }).join('');
+  const taskHtml = missing.length ? `<div class="task-list">${missing.map(({id, kind}) => {
+    const c = capById[id];
+    const isLang = id === 'lang';
+    const t0 = (c.tasks && c.tasks[0]) || {};
+    return `<div class="task-card">
+      <div class="task-card-head">
+        <span class="task-card-name">${esc(c.name)}</span>
+        <span class="badge ${kind === 'must' ? 'must' : 'bonus'}">${kind === 'must' ? '必备' : '加分'}</span>
+        <span class="task-time">${esc(t0.time || '—')}</span>
+      </div>
+      <div class="task-card-desc">${esc(isLang ? '先选语言，再看对应练法' : (t0.title || ''))}</div>
+      <div class="task-card-foot">
+        <span class="task-level">${esc(t0.level || '入门')}</span>
+        <span class="spacer"></span>
+        <button class="task-card-link" type="button" data-task-open="${c.id}">查看详细 →</button>
+      </div>
+    </div>`;
+  }).join('')}</div>` : '<div class="empty">这项岗位的能力已全部覆盖，可以找真实项目或实习进一步验证。</div>';
+  document.getElementById('right').innerHTML = `
+    <button class="back-btn" type="button" id="backAbility">← 返回可胜任岗位</button>
+    <div class="card-h"><h2>岗位判断 · 能力拆解</h2><span class="meta">当前匹配 ${s.pct}%</span></div>
+    <div class="select-row">${JOBS.map(j => `<button class="chip ${j.id === job.id ? 'active' : ''}${recIds.has(j.id) ? ' rec' : ''}" data-job="${j.id}">${esc(j.name)}</button>`).join('')}</div>
+    ${recIds.size ? '<div class="rec-legend"><i></i>紫色高亮 = 倾向小测推荐方向对应的岗位</div>' : ''}
+    ${capHtml}
+    <div class="gap-box"><h3>缺口 → 下一步练什么 <span class="gap-count">${missing.length} 项</span></h3>${taskHtml}</div>`;
+  document.querySelectorAll('[data-job]').forEach(el => el.addEventListener('click', () => {
+    state.targetJob = el.dataset.job; save(); render();
+  }));
+  const backBtn = document.getElementById('backAbility');
+  if(backBtn) backBtn.addEventListener('click', () => {
+    state.mode = 'ability'; state.leftCollapsed = abilityLeftCollapsed; save(); render();
+    try{ window.scrollTo(0, abilityScrollY || 0); }catch(e){}
+  });
+  document.querySelectorAll('[data-task-open]').forEach(el => el.addEventListener('click', () => showTasks(el.dataset.taskOpen)));
+}
+
+function render(){
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.mode === state.mode));
+  renderRecBanner();
+  renderLeft();
+  if(state.mode === 'ability') renderAbilityMode(); else renderJobMode();
+}
+document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
+  state.mode = t.dataset.mode; save(); render();
+}));
+
+/* ============ 首次入口：分流 → 倾向小测 → 结果与方向介绍 ============ */
+const appEl = document.getElementById('app');
+const onboardEl = document.getElementById('onboard');
+let obStep = 0, obIndex = 0, obAnswers = [], obResult = null;
+
+function scrollTop(){ try{ window.scrollTo(0, 0); }catch(e){} }
+
+function computeQuizResult(){
+  const scores = {};
+  DIRECTIONS.forEach(d => scores[d.key] = 0);
+  QUIZ.forEach((q, i) => {
+    const opt = q.opts[obAnswers[i]];
+    if(opt) scores[opt.d] += (opt.w || 1);
+  });
+  return [...DIRECTIONS].sort((a, b) => scores[b.key] - scores[a.key]).slice(0, 2);
+}
+
+function startOnboard(step){
+  obStep = step === undefined ? 0 : step;
+  if(obStep === 1){ obIndex = 0; obAnswers = []; obResult = null; }
+  appEl.hidden = true;
+  onboardEl.hidden = false;
+  renderOnboard();
+  scrollTop();
+}
+
+function enterApp(){
+  state.entered = true; save();
+  onboardEl.hidden = true;
+  appEl.hidden = false;
+  render();
+  scrollTop();
+}
+
+function recommendDirs(){
+  return (Array.isArray(state.recommend) ? state.recommend : [])
+    .map(k => DIRECTIONS.find(d => d.key === k)).filter(Boolean);
+}
+function recommendJobIds(){
+  return new Set(recommendDirs().flatMap(d => d.jobs));
+}
+function renderRecBanner(){
+  const el = document.getElementById('recBanner');
+  if(!el) return;
+  const dirs = recommendDirs();
+  if(!dirs.length){ el.hidden = true; el.innerHTML = ''; return; }
+  const recJobs = recommendJobIds();
+  const jobNames = JOBS.filter(j => recJobs.has(j.id)).map(j => j.name);
+  el.hidden = false;
+  el.innerHTML = `<div class="rec-banner-top">
+      <span>倾向小测参考：你更适合 ${dirs.map(d => `「${esc(d.name)}」`).join('、')}（对应岗位：${esc(jobNames.join(' / '))}）</span>
+      <span class="spacer"></span>
+      <button class="link-btn" type="button" id="recGo">查看对应岗位 →</button>
+    </div>
+    <div class="rec-banner-foot"><button class="link-btn" type="button" id="recRetest">重新测一测</button></div>`;
+  document.getElementById('recGo').addEventListener('click', () => {
+    const first = JOBS.find(j => recJobs.has(j.id));
+    abilityLeftCollapsed = !!state.leftCollapsed;
+    state.leftCollapsed = true;
+    state.mode = 'job';
+    if(first) state.targetJob = first.id;
+    save(); render();
+    scrollToJobPanel();
+  });
+  document.getElementById('recRetest').addEventListener('click', () => startOnboard(1));
+}
+
+function renderDemo(kind){
+  if(kind === 'frontend') return `<div class="demo">
+    <div class="df-win">
+      <div class="df-bar"><i></i><i></i><i></i><span>首页</span></div>
+      <div class="df-banner"></div>
+      <div class="df-cards"><span></span><span></span></div>
+      <div class="df-btn">立即点我</div>
+    </div>
+    <div class="demo-cap">页面的排版、按钮、滑过的动效，都是前端一行行写出来的</div>
+  </div>`;
+  if(kind === 'backend') return `<div class="demo">
+    <div class="code-win">
+      <div class="code-bar"><span>order.js</span><span>后端服务</span></div>
+      <pre class="code-body"><span class="c">// 收到「下单」请求后要做的事</span>
+app.post(<span class="s">'/api/orders'</span>, async (req, res) => {
+  <span class="k">const</span> stock = <span class="k">await</span> db.find(<span class="s">'stock'</span>, req.body.items);
+  <span class="k">const</span> order = <span class="k">await</span> db.create(<span class="s">'orders'</span>, req.body);
+  res.json({ id: order.id, ok: <span class="k">true</span> });
+});</pre>
+    </div>
+    <div class="demo-cap">你在页面点的「下单」，最后变成后端服务里这样一段处理请求的代码</div>
+  </div>`;
+  if(kind === 'qa') return `<div class="demo">
+    <div class="term">
+      <div class="cmd">$ npm run test</div>
+      <div class="ok">✓ 登录流程 · 通过</div>
+      <div class="ok">✓ 下单金额 · 通过</div>
+      <div class="fail">✗ 弱网下单 · 超时未重试</div>
+      <div>2 passed, 1 failed</div>
+    </div>
+    <div class="demo-cap">把重复操作写成脚本自动跑，出问题标红报给开发修</div>
+  </div>`;
+  if(kind === 'data') return `<div class="demo">
+    <div class="code-win">
+      <div class="code-bar"><span>weekly_report.sql</span><span>数据分析</span></div>
+      <pre class="code-body"><span class="k">SELECT</span> category, <span class="k">SUM</span>(amount) <span class="k">AS</span> gmv
+<span class="k">FROM</span> orders <span class="k">GROUP BY</span> category;</pre>
+    </div>
+    <table class="mini-table">
+      <tr><th>品类</th><th>本周 GMV</th></tr>
+      <tr><td>数码</td><td>¥12,400</td></tr>
+      <tr><td>服饰</td><td>¥8,100</td></tr>
+      <tr><td>食品</td><td>¥5,300</td></tr>
+    </table>
+    <div class="demo-cap">用 SQL 从订单表里算出「哪类卖得好」，再写成结论</div>
+  </div>`;
+  if(kind === 'product') return `<div class="demo">
+    <div class="prd-card">
+      <div><span class="prd-tag">P0 需求</span><b>错题本自动归类</b></div>
+      <div>谁用：在准备期末的本科生</div>
+      <div>要做：拍照上传后，按知识点自动归到错题本</div>
+      <div>验收：分类准确率 ≥ 90%，上传后 3 秒内出结果</div>
+    </div>
+    <div class="demo-cap">把一句「想要错题本」变成给谁用、做成什么样、怎么算做好了</div>
+  </div>`;
+  if(kind === 'gameplan') return `<div class="demo">
+    <table class="gm-table">
+      <tr><th>关卡</th><th>怪物</th><th>血量</th><th>掉落</th></tr>
+      <tr><td>1-1</td><td>史莱姆</td><td>100</td><td>10 金币</td></tr>
+      <tr><td>1-2</td><td>哥布林</td><td>180</td><td>25 金币</td></tr>
+      <tr><td>1-3</td><td>石像鬼</td><td>320</td><td>60 金币</td></tr>
+    </table>
+    <div class="demo-cap">每关的怪物多强、掉多少金币，这样一张数值表要反复试玩着改</div>
+  </div>`;
+  if(kind === 'tpmo') return `<div class="demo">
+    <div class="gt-row"><span>设计</span><em style="width:34%"></em></div>
+    <div class="gt-row"><span>开发</span><em style="width:70%"></em></div>
+    <div class="gt-row"><span>测试</span><em style="width:46%"></em></div>
+    <div class="gt-axis"><span>3/1</span><span>上线 3/28</span></div>
+    <div class="demo-cap">谁先做、什么时候交、卡在哪，排成一条时间线一直盯</div>
+  </div>`;
+  return '';
+}
+
+function renderOnboard(){
+  if(obStep === 0){
+    onboardEl.innerHTML = `
+      <div class="ob-card">
+        <div class="ob-brandline"><div class="logo"><picture><source media="(prefers-color-scheme: dark)" srcset="logo/black.png"><img src="logo/logo.png" alt="能力坐标 Logo"></picture></div><h2>能力坐标</h2></div>
+        <div class="ob-head"><h2>先花 30 秒，找到适合自己的起点</h2><span class="ob-step">开始之前</span></div>
+        <p class="ob-lead">你能分清前端、后端、产品这些方向分别是做什么的吗？</p>
+        <div class="ob-choices">
+          <button class="ob-choice" type="button" id="obKnow">
+            <strong>能分清</strong>
+            <span>直接进入能力 × 岗位双向诊断</span>
+          </button>
+          <button class="ob-choice primary" type="button" id="obNew">
+            <strong>分不太清，帮我看看</strong>
+            <span>先做 7 题倾向小测（约 1 分钟），再看每个方向在生活里长什么样</span>
+          </button>
+        </div>
+      </div>`;
+    document.getElementById('obKnow').addEventListener('click', enterApp);
+    document.getElementById('obNew').addEventListener('click', () => { obStep = 1; obIndex = 0; obAnswers = []; obResult = null; renderOnboard(); scrollTop(); });
+    return;
+  }
+  if(obStep === 1){
+    const q = QUIZ[obIndex];
+    const cur = obAnswers[obIndex];
+    onboardEl.innerHTML = `
+      <div class="ob-card">
+        <div class="ob-head"><h2>倾向小测</h2><span class="ob-step">第 1 步 / 共 2 步 · 第 ${obIndex + 1} / ${QUIZ.length} 题</span></div>
+        <div class="ob-progress"><span style="width:${Math.round(obIndex / QUIZ.length * 100)}%"></span></div>
+        <p class="ob-q">${esc(q.q)}</p>
+        <div class="ob-opts">${q.opts.map((o, i) => `<button class="ob-opt ${cur === i ? 'active' : ''}" type="button" data-opt="${i}">${esc(o.t)}</button>`).join('')}</div>
+        <div class="ob-actions">
+          <button class="link-btn" type="button" id="obSkip2">跳过小测，直接进入主页</button>
+          <div class="right"><button class="modal-btn-ghost" type="button" id="obBack">${obIndex === 0 ? '← 返回重新选择' : '← 上一题'}</button></div>
+        </div>
+      </div>`;
+    document.querySelectorAll('[data-opt]').forEach(el => el.addEventListener('click', () => {
+      obAnswers[obIndex] = Number(el.dataset.opt);
+      if(obIndex < QUIZ.length - 1){ obIndex++; renderOnboard(); scrollTop(); }
+      else { obResult = computeQuizResult(); obStep = 2; renderOnboard(); scrollTop(); }
+    }));
+    document.getElementById('obSkip2').addEventListener('click', enterApp);
+    document.getElementById('obBack').addEventListener('click', () => {
+      if(obIndex > 0){ obIndex--; } else { obStep = 0; }
+      renderOnboard(); scrollTop();
+    });
+    return;
+  }
+  const dirs = obResult || computeQuizResult();
+  const recRank = new Map(dirs.map((d, i) => [d.key, i]));
+  const ordered = [...DIRECTIONS].sort((a, b) => (recRank.has(a.key) ? recRank.get(a.key) : 99) - (recRank.has(b.key) ? recRank.get(b.key) : 99));
+  onboardEl.innerHTML = `
+    <div class="ob-card">
+      <div class="ob-head"><h2>你的倾向参考</h2><span class="ob-step">第 2 步 / 共 2 步 · 已完成</span></div>
+      <p class="ob-lead">根据 7 道题得出的结果，不是定论。最上面两个是更贴近你的方向；每张卡片都可以点开，看看它在生活里长什么样，再挑一个开始诊断。</p>
+      <div class="dir-grid">${ordered.map(d => {
+        const rank = recRank.has(d.key) ? recRank.get(d.key) + 1 : 0;
+        return `
+        <div class="dir-card">
+          <button class="dir-toggle" type="button" data-dir="${d.key}" aria-expanded="false">
+            <span class="dir-name">${esc(d.name)}${rank ? `<span class="dir-rec">推荐 ${rank}</span>` : ''}</span>
+            <span class="dir-what">${esc(d.what)}</span>
+            <span class="dir-arrow">看看具体做什么 ▾</span>
+          </button>
+          <div class="dir-detail" data-dir-panel="${d.key}" hidden>
+            <p class="dir-scene">${esc(d.scene)}</p>
+            ${renderDemo(d.demo)}
+            <div class="dir-jobs">对应岗位：${d.jobs.map(jid => esc((JOBS.find(j => j.id === jid) || {}).name || jid)).join(' / ')}</div>
+          </div>
+        </div>`;
+      }).join('')}</div>
+      <div class="ob-actions">
+        <button class="link-btn" type="button" id="obAll">跳过推荐，直接进主页</button>
+        <div class="right">
+          <button class="modal-btn-ghost" type="button" id="obRetry">重新测一次</button>
+          <button class="modal-btn-primary" type="button" id="obUse">带着推荐开始诊断</button>
+        </div>
+      </div>
+    </div>`;
+  document.querySelectorAll('[data-dir]').forEach(el => el.addEventListener('click', () => {
+    const panel = document.querySelector(`[data-dir-panel="${el.dataset.dir}"]`);
+    const open = panel.hidden;
+    panel.hidden = !open;
+    el.setAttribute('aria-expanded', String(open));
+    el.querySelector('.dir-arrow').textContent = open ? '收起 ▴' : '看看具体做什么 ▾';
+  }));
+  document.getElementById('obAll').addEventListener('click', () => { state.recommend = []; enterApp(); });
+  document.getElementById('obRetry').addEventListener('click', () => { obStep = 1; obIndex = 0; obAnswers = []; renderOnboard(); scrollTop(); });
+  document.getElementById('obUse').addEventListener('click', () => {
+    state.recommend = dirs.map(d => d.key);
+    state.mode = 'job';
+    const first = JOBS.find(j => dirs.some(d => d.jobs.includes(j.id)));
+    if(first) state.targetJob = first.id;
+    enterApp();
+  });
+}
+
+document.getElementById('footerRetest').addEventListener('click', () => startOnboard(1));
+document.getElementById('footerOnboard').addEventListener('click', () => startOnboard(0));
+
+render();
+/* 地址后加 ?onboard=1 或 #onboard 可强制重看引导页；不影响已保存的勾选与阅读状态 */
+const forceOnboard = typeof location !== 'undefined' && (/[?&]onboard=1(?:&|$)/.test(location.search) || location.hash === '#onboard');
+if(forceOnboard || !state.entered) startOnboard(0);
+</script>
+</body>
+</html>
